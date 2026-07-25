@@ -96,8 +96,7 @@ export default function RouteCard() {
     : occasions.filter(o => o.category === activeFilter);
 
   return (
-    <section id="occasions" className="bg-neutral-950 py-24 text-stone-100">
-      <div className="max-w-7xl mx-auto px-6">
+<section className="relative overflow-hidden border-t border-b border-[#cda250]/20 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-900 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300">      <div className="max-w-7xl mx-auto px-6">
         
         {/* Editorial Header */}
         <div className="text-center mb-16 text-stone-100">

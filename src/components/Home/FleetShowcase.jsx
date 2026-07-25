@@ -50,7 +50,6 @@ export default function FleetShowcase() {
         img8,
         img9,
         img10,
-    
       ]
     }
   ];
@@ -67,8 +66,11 @@ export default function FleetShowcase() {
   };
 
   return (
-    <section className="border-t border-b border-zinc-200 dark:border-zinc-900 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-950 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300">
-      <div className="max-w-7xl mx-auto px-6">
+<section className="relative overflow-hidden border-t border-b border-[#cda250]/20 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-900 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300">      
+      {/* Subtle Grey Top Shadow Overlay */}
+      <div className="absolute top-0 left-0 right-0 h-12 bg-gradient-to-b from-black/5 dark:from-black/40 to-transparent pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
         
         {/* Interactive Luxury Tab Switcher */}
         <div className="flex justify-center space-x-2 md:space-x-4 mb-16 border-b border-zinc-200/60 dark:border-zinc-900 pb-6">
@@ -182,16 +184,16 @@ export default function FleetShowcase() {
             </div>
 
             {/* Premium CTA Action */}
-           <Link 
-  to="/book"
-  state={{ selectedVehicle: currentVehicle }}
-  className="w-full md:w-auto px-10 py-4 bg-[#cda250] hover:bg-[#b88f40] text-white dark:text-neutral-950 text-xs font-bold uppercase tracking-[0.25em] rounded shadow-lg shadow-[#cda250]/10 hover:shadow-xl transition-all duration-300 ease-out flex items-center justify-center space-x-3 self-start text-center cursor-pointer"
->
-  <span>Book {currentVehicle.category}</span>
-  <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-  </svg>
-</Link>
+            <Link 
+              to="/book"
+              state={{ selectedVehicle: currentVehicle }}
+              className="w-full md:w-auto px-10 py-4 bg-[#cda250] hover:bg-[#b88f40] text-white dark:text-neutral-950 text-xs font-bold uppercase tracking-[0.25em] rounded shadow-lg shadow-[#cda250]/10 hover:shadow-xl transition-all duration-300 ease-out flex items-center justify-center space-x-3 self-start text-center cursor-pointer"
+            >
+              <span>Book {currentVehicle.category}</span>
+              <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </Link>
           </div>
 
         </div>

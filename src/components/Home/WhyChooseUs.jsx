@@ -37,52 +37,49 @@ export default function WhyChooseUs() {
         </svg>
       ),
       title: 'Immaculate Fleet',
-      desc: 'Every luxury sedan, SUV, and sprinter is meticulously detailed, sanitized, and fully provisioned with premium refreshments and connectivity.'
+      desc: 'Every luxury sedan, SUV, sprinter, and party bus is meticulously detailed, sanitized, and fully provisioned with premium refreshments.'
     }
   ];
 
   return (
-    /* 
-      Top Zinc -> Mid Black -> Bottom Zinc Gradient Flow
-      Refined border styling to separate your landing sections seamlessly.
-    */
-    <section className="border-t border-b border-zinc-200 dark:border-zinc-900 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-950 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+    <section className="relative overflow-hidden border-t border-b border-[#cda250]/20 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-900 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300">      
+      {/* Background Ambient Glow */}
+      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[600px] h-[600px] bg-[#cda250]/10 rounded-full blur-[140px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           
-          {/* Left Block: Narrative & Interactive Features List */}
-          <div className="lg:col-span-7 space-y-10">
+          {/* Left Block: Text & Features (5 Columns) */}
+          <div className="lg:col-span-5 space-y-8">
             <div>
-              <span className="text-xs uppercase tracking-[0.35em] text-[#cda250] font-semibold block mb-4">
+              <span className="text-xs uppercase tracking-[0.35em] text-[#cda250] font-bold block mb-3">
                 Why Choose Us
               </span>
-              <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-zinc-900 dark:text-white font-light tracking-tight mb-6">
+              <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-zinc-900 dark:text-white font-light tracking-tight mb-5">
                 Where Every Ride is First-Class
               </h2>
-              <div className="w-16 h-[1px] bg-[#cda250] mb-6" />
-              <p className="text-zinc-500 dark:text-stone-400 text-sm md:text-base font-light leading-relaxed max-w-xl">
+              <div className="w-16 h-[2px] bg-[#cda250] mb-6" />
+              <p className="text-zinc-600 dark:text-stone-400 text-sm font-light leading-relaxed">
                 At Blackstream Limo, we believe luxury is far more than a premium vehicle—it is a thoroughly integrated, stress-free transit experience tailored to your exact pacing.
               </p>
             </div>
 
-            {/* Custom Interactive Features List */}
-            <div className="space-y-4">
+            {/* Features List */}
+            <div className="space-y-3">
               {features.map((item, idx) => (
                 <div 
                   key={idx}
-                  className="group flex items-start space-x-5 p-5 bg-white/50 dark:bg-zinc-950/20 hover:bg-white dark:hover:bg-zinc-950/60 border border-transparent hover:border-zinc-200/80 dark:hover:border-zinc-900/50 rounded-md transition-all duration-500 ease-out hover:shadow-xl hover:shadow-[#cda250]/5"
+                  className="group relative flex items-start space-x-4 p-4 rounded-lg bg-zinc-900/5 dark:bg-zinc-900/40 hover:bg-white dark:hover:bg-zinc-900/90 border border-zinc-200/60 dark:border-zinc-800/60 hover:border-[#cda250]/40 transition-all duration-300 ease-out shadow-sm hover:shadow-lg"
                 >
-                  {/* Icon Box with Gold Border Accents */}
-                  <div className="w-10 h-10 rounded bg-[#cda250]/5 dark:bg-[#cda250]/10 border border-zinc-200 dark:border-zinc-800/80 group-hover:border-[#cda250] flex items-center justify-center flex-shrink-0 transition-colors duration-300">
+                  <div className="w-9 h-9 rounded bg-[#cda250]/10 border border-[#cda250]/20 group-hover:border-[#cda250] flex items-center justify-center flex-shrink-0 transition-colors duration-300">
                     {item.icon}
                   </div>
 
-                  {/* Feature Content */}
                   <div className="space-y-1">
-                    <h4 className="text-sm uppercase tracking-[0.15em] font-bold text-zinc-900 dark:text-stone-100 group-hover:text-[#e5c07b] transition-colors duration-300">
+                    <h3 className="text-xs uppercase tracking-[0.2em] font-bold text-zinc-900 dark:text-stone-100 group-hover:text-[#cda250] transition-colors duration-300">
                       {item.title}
-                    </h4>
-                    <p className="text-xs md:text-sm text-zinc-400 dark:text-stone-400 font-light leading-relaxed">
+                    </h3>
+                    <p className="text-xs text-zinc-500 dark:text-stone-400 font-light leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
@@ -91,33 +88,38 @@ export default function WhyChooseUs() {
             </div>
           </div>
 
-          {/* Right Block: Immersive Cinematic Image Frame */}
-          <div className="lg:col-span-5">
-            <div className="relative group overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-900 shadow-2xl shadow-black/80">
+          {/* Right Block: Expanded Widescreen Image (7 Columns) */}
+          <div className="lg:col-span-7">
+            <div className="relative group rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-950 p-2 shadow-2xl shadow-black/80">
               
-              {/* Outer Glow Corner Accents */}
-              <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#cda250] z-10 transition-transform duration-500 group-hover:-translate-x-1 group-hover:-translate-y-1" />
-              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-[#cda250] z-10 transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1" />
+              {/* Corner Frame Markers */}
+              <div className="absolute -top-1 -left-1 w-6 h-6 border-t-2 border-l-2 border-[#cda250] rounded-tl z-20 transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 border-b-2 border-r-2 border-[#cda250] rounded-br z-20 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
 
-              {/* Main Photo (Tall Portrait Architecture / Fleet Mix) */}
-              <div className="relative h-[480px] md:h-[620px] w-full overflow-hidden">
+              {/* Widescreen 16:9 Aspect Ratio Container */}
+              <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] bg-black rounded-lg overflow-hidden flex items-center justify-center">
                 <img 
                   src={ch}
-                  alt="Elite City Car Service" 
-                  className="w-full h-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 filter brightness-90 dark:brightness-75 contrast-110"
+                  alt="Blackstream Limo Fleet" 
+                  className="w-full h-full object-cover transform transition-all duration-700 ease-out group-hover:scale-105 filter brightness-75 contrast-110"
                 />
                 
-                {/* Custom Gradient overlay to maximize contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent opacity-80" />
+                {/* Dark Luxury Overlay Layer */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/30 mix-blend-multiply pointer-events-none" />
+
+                {/* Subtle Radial Vignette for Depth */}
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(0,0,0,0.65)_100%)] pointer-events-none" />
                 
-                {/* Discrete overlay text */}
-                <div className="absolute bottom-8 left-8 right-8 text-white">
-                  <span className="text-[10px] tracking-[0.3em] uppercase text-[#cda250] block mb-2 font-semibold">
-                    The Gold Standard
-                  </span>
-                  <h4 className="font-serif text-2xl font-light tracking-wide leading-tight">
-                    Flawless arrivals, <br />every single time.
-                  </h4>
+                {/* Floating Bottom Badge */}
+                <div className="absolute bottom-4 left-4 right-4 p-4 rounded-lg bg-zinc-950/80 border border-zinc-800/80 backdrop-blur-md flex items-center justify-between z-10">
+                  <div>
+                    <span className="text-[9px] tracking-[0.3em] uppercase text-[#cda250] block font-bold">
+                      The Gold Standard
+                    </span>
+                    <p className="font-serif text-base md:text-lg font-light text-white tracking-wide">
+                      Flawless arrivals, every single time.
+                    </p>
+                  </div>
                 </div>
               </div>
 

@@ -64,8 +64,7 @@ export default function ContactCTA() {
       </div>
 
       {/* 2. Lower Section: Cinematic Premium CTA Banner */}
-      <div className="relative py-28 overflow-hidden bg-zinc-950">
-        
+<section className="relative overflow-hidden border-t border-b border-[#cda250]/20 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-900 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300">        
         {/* Abstract Background Design Details */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-zinc-900/60 via-black to-black opacity-90" />
         <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#cda250]/30 to-transparent" />
@@ -110,7 +109,7 @@ export default function ContactCTA() {
           </div>
 
         </div>
-      </div>
+      </section>
 
     </section>
   );

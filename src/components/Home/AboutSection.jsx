@@ -6,10 +6,7 @@ import img7 from '../../assets/cars/img7.jpg';
 
 export default function AboutSection() {
   return (
-    <section 
-      id="about" 
-      className="py-16 md:py-24 lg:py-32 bg-stone-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 overflow-hidden border-b border-zinc-100 dark:border-zinc-900"
-    >
+ <section className="relative overflow-hidden border-t border-b border-[#cda250]/20 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-900 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300">
 <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 md:gap-16 lg:gap-20 items-center">        {/* LEFT SIDE: Clean Asymmetric Image Grid */}
         <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-6 w-full order-2 lg:order-1">
           
