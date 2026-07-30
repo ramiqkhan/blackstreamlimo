@@ -1,719 +1,711 @@
-import React, { useState } from 'react';
-import { 
-  Clock, MapPin, Plus, Trash2, Users, Briefcase, ChevronRight, ArrowLeft, ShieldCheck, Plane 
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
 
-export default function BookingEngine({ theme }) {
+// Define your backend API base URL (change port if your backend runs on 5000, 3000, etc.)
+const API_BASE_URL = 'http://localhost:5000';
+
+const BookingEngine = () => {
   const [step, setStep] = useState(1);
-  const [tripType, setTripType] = useState('hourly'); // 'hourly' | 'oneway' | 'roundtrip'
-  const [pickupType, setPickupType] = useState('address'); // 'address' | 'airport'
-  const [dropoffType, setDropoffType] = useState('address'); // 'address' | 'airport'
-  const [stops, setStops] = useState([]);
-  const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [vehicles, setVehicles] = useState([]);
+  const [loadingVehicles, setLoadingVehicles] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  // Form Fields State
   const [formData, setFormData] = useState({
-    duration: '3 Hours',
-    orderType: 'Corporate Event',
+    tripType: 'hourly',
+    duration: '3 Hours (Minimum)',
+    orderType: 'Corporate Travel',
     pickupDateTime: '',
+    pickupType: 'address',
     pickupAddress: '',
-    flightNumber: '',
     airline: '',
+    flightNumber: '',
+    dropoffType: 'address',
     dropoffAddress: '',
+    stops: [],
     passengerCount: 2,
+    selectedVehicle: null,
     firstName: '',
     lastName: '',
     email: '',
     optionalEmail: '',
     phone: '',
-    specialInstructions: ''
+    specialInstructions: '',
   });
 
-  const vehicles = [
-    {
-      id: 'suv',
-      name: 'Executive SUV',
-      class: 'Cadillac Escalade or Lincoln Navigator',
-      capacity: '6 Passengers',
-      luggage: '6 Bags',
-      price: '$150/hr',
-      total: '$450',
-      image: 'https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&q=80&w=600'
-    },
-    {
-      id: 'sedan',
-      name: 'Premium Sedan',
-      class: 'Mercedes-Benz S-Class or BMW 7 Series',
-      capacity: '3 Passengers',
-      luggage: '3 Bags',
-      price: '$120/hr',
-      total: '$360',
-      image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=600'
-    },
-    {
-      id: 'sprinter',
-      name: 'Luxury Sprinter Coach',
-      class: 'Mercedes-Benz Sprinter Executive',
-      capacity: '14 Passengers',
-      luggage: '14 Bags',
-      price: '$220/hr',
-      total: '$660',
-      image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&q=80&w=600'
-    }
-  ];
+  const [newStop, setNewStop] = useState('');
 
-  const handleInputChange = (e) => {
+  useEffect(() => {
+    const fetchVehicles = async () => {
+      setLoadingVehicles(true);
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/vehicles`);
+        const data = await response.json();
+        if (response.ok) {
+          setVehicles(data.data || data);
+        } else {
+          setErrorMessage(data.message || 'Failed to fetch fleet catalog.');
+        }
+      } catch (err) {
+        console.error('Error fetching vehicles:', err);
+        setErrorMessage('Could not connect to server to load vehicles.');
+      } finally {
+        setLoadingVehicles(false);
+      }
+    };
+    fetchVehicles();
+  }, []);
+
+  const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const addStop = () => {
-    setStops([...stops, { id: Date.now(), address: '' }]);
+  const handleAddStop = () => {
+    if (!newStop.trim()) return;
+    setFormData((prev) => ({
+      ...prev,
+      stops: [...prev.stops, { address: newStop }],
+    }));
+    setNewStop('');
   };
 
-  const removeStop = (id) => {
-    setStops(stops.filter(stop => stop.id !== id));
+  const handleRemoveStop = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      stops: prev.stops.filter((_, i) => i !== index),
+    }));
   };
 
-  const handleStopChange = (id, value) => {
-    setStops(stops.map(stop => stop.id === id ? { ...stop, address: value } : stop));
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmitBooking = async (e) => {
     e.preventDefault();
-    console.log('Booking submitted successfully:', { formData, tripType, pickupType, dropoffType, stops, selectedVehicle });
-    alert('Reservation request received! We will contact you shortly.');
+    setSubmitting(true);
+    setErrorMessage('');
+    setSuccessMessage('');
+
+    try {
+      // Sanitize and format date for backend Mongoose schema
+      const formattedDate = formData.pickupDateTime ? new Date(formData.pickupDateTime) : null;
+
+      const payload = {
+        tripType: formData.tripType,
+        duration: formData.duration,
+        orderType: formData.orderType,
+        pickupDateTime: formattedDate && !isNaN(formattedDate) ? formattedDate.toISOString() : formData.pickupDateTime,
+        pickupType: formData.pickupType,
+        pickupAddress: formData.pickupAddress,
+        airline: formData.airline || '',
+        flightNumber: formData.flightNumber || '',
+        dropoffType: formData.dropoffType,
+        dropoffAddress: formData.dropoffAddress || '',
+        stops: formData.stops,
+        passengerCount: Number(formData.passengerCount),
+        
+        // Ensure selectedVehicle matches subdocument schema fields (including 'price')
+        selectedVehicle: formData.selectedVehicle ? {
+          id: String(formData.selectedVehicle.id),
+          name: String(formData.selectedVehicle.name),
+          class: String(formData.selectedVehicle.class),
+          capacity: String(formData.selectedVehicle.capacity),
+          luggage: String(formData.selectedVehicle.luggage),
+          price: Number(formData.selectedVehicle.total || formData.selectedVehicle.price) || 0,
+          total: Number(formData.selectedVehicle.total || formData.selectedVehicle.price) || 0,
+          image: String(formData.selectedVehicle.image || '')
+        } : null,
+
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        optionalEmail: formData.optionalEmail || '',
+        phone: formData.phone,
+        specialInstructions: formData.specialInstructions || '',
+      };
+
+      const response = await fetch(`${API_BASE_URL}/api/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || 'Failed to process reservation.');
+      }
+
+      setSuccessMessage('Reservation request successfully received. ID: ' + (data.data?._id || data._id));
+      setStep(4);
+    } catch (err) {
+      console.error('Submission error:', err);
+      setErrorMessage(err.message || 'Something went wrong during submission.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const isDark = theme === 'dark';
-
-  return (    <section className="border-t border-b border-zinc-200 dark:border-zinc-900 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-950 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300">
-
-    <div className={`w-full max-w-4xl mx-auto p-1 transition-colors duration-300 ${isDark ? 'text-zinc-100' : 'text-zinc-900'}`}>
-      
-      {/* Progress Timeline Header */}
-      <div className="mb-10">
-        <div className="flex items-center justify-between max-w-lg mx-auto relative">
-          <div className={`absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 z-0 ${isDark ? 'bg-zinc-800' : 'bg-zinc-200'}`} />
-          <div 
-            className="absolute left-0 top-1/2 h-[2px] bg-[#cda250] -translate-y-1/2 transition-all duration-500 z-0" 
-            style={{ width: `${((step - 1) / 2) * 100}%` }}
-          />
-
-          {/* Step 1 Indicator */}
-          <div className="z-10 flex flex-col items-center">
-            <button 
-              type="button"
-              onClick={() => setStep(1)}
-              className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-300 border ${
-                step >= 1 
-                  ? 'bg-[#cda250] border-[#cda250] text-neutral-950 font-bold' 
-                  : isDark ? 'bg-zinc-900 border-zinc-800 text-zinc-500' : 'bg-white border-zinc-200 text-zinc-400'
-              }`}
-            >
-              1
-            </button>
-            <span className={`text-[9px] uppercase tracking-wider font-semibold mt-3 ${step === 1 ? 'text-[#cda250]' : 'text-zinc-400'}`}>
-              1. Trip Details
-            </span>
-          </div>
-
-          {/* Step 2 Indicator */}
-          <div className="z-10 flex flex-col items-center">
-            <button 
-              type="button"
-              onClick={() => step > 1 && setStep(2)}
-              disabled={step < 2}
-              className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-300 border ${
-                step >= 2 
-                  ? 'bg-[#cda250] border-[#cda250] text-neutral-950 font-bold' 
-                  : isDark ? 'bg-zinc-900 border-zinc-800 text-zinc-500' : 'bg-white border-zinc-200 text-zinc-400'
-              }`}
-            >
-              2
-            </button>
-            <span className={`text-[9px] uppercase tracking-wider font-semibold mt-3 ${step === 2 ? 'text-[#cda250]' : 'text-zinc-400'}`}>
-              2. Select Vehicle
-            </span>
-          </div>
-
-          {/* Step 3 Indicator */}
-          <div className="z-10 flex flex-col items-center">
-            <button 
-              type="button"
-              disabled={step < 3}
-              className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-300 border ${
-                step === 3 
-                  ? 'bg-[#cda250] border-[#cda250] text-neutral-950 font-bold' 
-                  : isDark ? 'bg-zinc-900 border-zinc-800 text-zinc-500' : 'bg-white border-zinc-200 text-zinc-400'
-              }`}
-            >
-              3
-            </button>
-            <span className={`text-[9px] uppercase tracking-wider font-semibold mt-3 ${step === 3 ? 'text-[#cda250]' : 'text-zinc-400'}`}>
-              3. Passenger Info
-            </span>
+  return (
+    <div className="min-h-screen bg-[#0b0c10] text-[#c5a880] font-sans p-6 flex flex-col items-center">
+      <div className="w-full max-w-4xl bg-[#12141c] border border-[#2a2d3d] rounded-2xl p-8 shadow-2xl">
+        
+        {/* Progress Header */}
+        <div className="flex justify-center items-center mb-10 relative">
+          <div className="absolute top-1/2 left-1/4 right-1/4 h-[2px] bg-[#2a2d3d] -translate-y-1/2 z-0"></div>
+          <div className="flex justify-between w-2/3 relative z-10">
+            {[1, 2, 3].map((s) => (
+              <div key={s} className="flex flex-col items-center">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${
+                  step === s || (step === 4 && s === 3)
+                    ? 'bg-[#d4af37] text-black shadow-lg shadow-[#d4af37]/30' 
+                    : 'bg-[#1a1d29] text-[#787c91] border border-[#2a2d3d]'
+                }`}>
+                  {s}
+                </div>
+                <span className="text-[10px] tracking-widest uppercase mt-2 text-[#787c91]">
+                  {s === 1 ? 'Trip Details' : s === 2 ? 'Select Vehicle' : 'Passenger Info'}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
 
-      {/* Master Steps Form Card */}
-      <div className={`border rounded-lg shadow-2xl p-6 md:p-10 transition-all duration-300 ${
-        isDark ? 'bg-zinc-950 border-zinc-900' : 'bg-white border-zinc-200/80'
-      }`}>
-        
-        {/* ================= STEP 1: TRIP DETAILS ================= */}
-        {step === 1 && (
-          <div className="space-y-8">
-            <div>
-              <h3 className={`font-serif text-2xl font-light mb-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
-                Step 1: Configure Itinerary
-              </h3>
-              <p className={`text-xs font-light ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                Provide your pickup schedule, destination coordinates, and cabin specifications.
-              </p>
-            </div>
+        {errorMessage && (
+          <div className="mb-6 p-4 bg-red-950/50 border border-red-800 text-red-200 rounded-lg text-sm">
+            {errorMessage}
+          </div>
+        )}
 
-            {/* Trip Type Selector */}
-            <div className="space-y-2">
-              <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400">
-                Trip Type *
-              </label>
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  { id: 'hourly', label: 'Hourly Service', icon: <Clock size={14} /> },
-                  { id: 'oneway', label: 'One Way', icon: <MapPin size={14} /> },
-                  { id: 'roundtrip', label: 'Round Trip', icon: <Plus size={14} /> }
-                ].map((type) => (
-                  <button
-                    key={type.id}
-                    type="button"
-                    onClick={() => setTripType(type.id)}
-                    className={`flex items-center justify-center gap-2 py-3 px-4 text-xs font-semibold uppercase tracking-wider rounded border transition-all duration-300 cursor-pointer ${
-                      tripType === type.id
-                        ? 'border-[#cda250] bg-[#cda250]/10 text-[#cda250] font-bold'
-                        : isDark 
-                          ? 'border-zinc-900 hover:border-zinc-700 bg-transparent text-zinc-500' 
-                          : 'border-zinc-200 hover:border-zinc-400 bg-transparent text-zinc-500'
-                    }`}
-                  >
-                    {type.icon}
-                    <span className="hidden sm:inline">{type.label}</span>
-                  </button>
-                ))}
+        {successMessage && (
+          <div className="mb-6 p-4 bg-emerald-950/50 border border-emerald-800 text-emerald-200 rounded-lg text-sm">
+            {successMessage}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmitBooking}>
+          {/* STEP 1: ITINERARY CONFIGURATION */}
+          {step === 1 && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-serif text-[#f3e9dc]">Step 1: Configure Itinerary</h2>
+                <p className="text-sm text-[#8c92ac] mt-1">Provide your pickup schedule, destination coordinates, and cabin specifications.</p>
               </div>
-            </div>
 
-            {/* Form Input Matrix */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              
-              {/* Duration (For hourly service) */}
-              {tripType === 'hourly' && (
-                <div className="flex flex-col space-y-2">
-                  <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400">
-                    Duration Required *
-                  </label>
+              {/* Trip Type Selector */}
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Trip Type *</label>
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { id: 'hourly', label: 'Hourly Service' },
+                    { id: 'oneway', label: 'One Way' },
+                    { id: 'roundtrip', label: 'Round Trip' }
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, tripType: t.id })}
+                      className={`py-3 px-4 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-all ${
+                        formData.tripType === t.id
+                          ? 'border-[#d4af37] bg-[#d4af37]/10 text-[#d4af37]'
+                          : 'border-[#2a2d3d] bg-[#1a1d29] text-[#8c92ac] hover:border-[#4a4f69]'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Duration & Order Type */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {formData.tripType === 'hourly' && (
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Duration Required *</label>
+                    <select
+                      name="duration"
+                      value={formData.duration}
+                      onChange={handleChange}
+                      className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+                    >
+                      <option>3 Hours (Minimum)</option>
+                      <option>4 Hours</option>
+                      <option>6 Hours</option>
+                      <option>8 Hours</option>
+                      <option>12 Hours</option>
+                    </select>
+                  </div>
+                )}
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Order Type *</label>
                   <select
-                    name="duration"
-                    value={formData.duration}
-                    onChange={handleInputChange}
-                    className={`border rounded p-3 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-                      isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-                    }`}
+                    name="orderType"
+                    value={formData.orderType}
+                    onChange={handleChange}
+                    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
                   >
-                    <option value="3 Hours">3 Hours (Minimum)</option>
-                    <option value="4 Hours">4 Hours</option>
-                    <option value="5 Hours">5 Hours</option>
-                    <option value="8 Hours">8 Hours (Full Day)</option>
-                    <option value="12 Hours">12 Hours</option>
+                    <option>Corporate Travel</option>
+                    <option>Airport Transfer</option>
+                    <option>Private Event</option>
+                    <option>Hourly Disposal</option>
                   </select>
                 </div>
-              )}
-
-              {/* Order Type */}
-              <div className="flex flex-col space-y-2">
-                <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400">
-                  Order Type *
-                </label>
-                <select
-                  name="orderType"
-                  value={formData.orderType}
-                  onChange={handleInputChange}
-                  className={`border rounded p-3 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-                    isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-                  }`}
-                >
-                  <option value="Corporate Event">Corporate Travel</option>
-                  <option value="Airport Transfer">Airport Arrival / Departure</option>
-                  <option value="Wedding">Wedding Celebration</option>
-                  <option value="Private Occasion">Private Occasion</option>
-                </select>
               </div>
 
-              {/* Date & Time Selection */}
-              <div className="flex flex-col space-y-2 md:col-span-2">
-                <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400">
-                  Pick-up Date & Time *
-                </label>
+              {/* Date & Time */}
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Pick-up Date & Time *</label>
                 <input
                   type="datetime-local"
                   name="pickupDateTime"
                   value={formData.pickupDateTime}
-                  onChange={handleInputChange}
-                  className={`w-full border rounded p-3 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-                    isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100 scheme-dark' : 'bg-white border-zinc-200 text-zinc-800 scheme-light'
-                  }`}
+                  onChange={handleChange}
+                  className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+                  required
                 />
               </div>
-            </div>
 
-            {/* Pickup Address & Optional Flight info */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400">
-                  Pick-Up Location *
-                </label>
-                <div className={`flex border rounded overflow-hidden ${isDark ? 'border-zinc-900' : 'border-zinc-200'}`}>
-                  <button
-                    type="button"
-                    onClick={() => setPickupType('address')}
-                    className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                      pickupType === 'address' ? 'bg-[#cda250]/15 text-[#cda250]' : 'text-zinc-500'
-                    }`}
-                  >
-                    Address
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPickupType('airport')}
-                    className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                      pickupType === 'airport' ? 'bg-[#cda250]/15 text-[#cda250]' : 'text-zinc-500'
-                    }`}
-                  >
-                    Airport
-                  </button>
+              {/* Pickup Location & Type */}
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="text-xs uppercase tracking-wider text-[#8c92ac] font-semibold">Pick-up Location *</label>
+                  <div className="flex bg-[#1a1d29] rounded-md p-0.5 border border-[#2a2d3d]">
+                    {['address', 'airport'].map((type) => (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, pickupType: type })}
+                        className={`px-3 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${
+                          formData.pickupType === type ? 'bg-[#d4af37] text-black' : 'text-[#8c92ac]'
+                        }`}
+                      >
+                        {type}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-
-              <input
-                type="text"
-                name="pickupAddress"
-                placeholder={pickupType === 'airport' ? 'Enter Airport Code (e.g., ORD, LAX, JFK)' : 'Enter Pick-Up Location'}
-                value={formData.pickupAddress}
-                onChange={handleInputChange}
-                className={`w-full border rounded p-3 text-xs focus:outline-none focus:border-[#cda250] placeholder-zinc-400 transition-colors duration-300 ${
-                  isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-                }`}
-              />
-
-              {pickupType === 'airport' && (
-                <div className={`grid grid-cols-2 gap-4 p-4 border rounded ${
-                  isDark ? 'border-[#cda250]/20 bg-[#cda250]/5' : 'border-[#cda250]/30 bg-[#cda250]/5'
-                }`}>
-                  <div className="flex flex-col space-y-1">
-                    <span className="text-[9px] uppercase tracking-wider text-[#cda250] font-bold flex items-center gap-1.5">
-                      <Plane size={10} /> Airline Carrier
-                    </span>
+                <input
+                  type="text"
+                  name="pickupAddress"
+                  placeholder="Enter Pick-Up Location"
+                  value={formData.pickupAddress}
+                  onChange={handleChange}
+                  className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none placeholder-[#4a4f69]"
+                  required
+                />
+                {formData.pickupType === 'airport' && (
+                  <div className="grid grid-cols-2 gap-3 mt-3">
                     <input
                       type="text"
                       name="airline"
-                      placeholder="e.g. United Airlines"
+                      placeholder="Airline Name (e.g. Emirates)"
                       value={formData.airline}
-                      onChange={handleInputChange}
-                      className={`border rounded p-2.5 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-                        isDark ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-                      }`}
+                      onChange={handleChange}
+                      className="bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm outline-none"
                     />
-                  </div>
-                  <div className="flex flex-col space-y-1">
-                    <span className="text-[9px] uppercase tracking-wider text-[#cda250] font-bold flex items-center gap-1.5">
-                      <Plane size={10} /> Flight Number
-                    </span>
                     <input
                       type="text"
                       name="flightNumber"
-                      placeholder="e.g. UA 1402"
+                      placeholder="Flight Number (e.g. EK202)"
                       value={formData.flightNumber}
-                      onChange={handleInputChange}
-                      className={`border rounded p-2.5 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-                        isDark ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-                      }`}
+                      onChange={handleChange}
+                      className="bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm outline-none"
                     />
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
 
-            {/* Drop-off Location */}
-            {tripType !== 'hourly' && (
-              <div className={`space-y-4 pt-4 border-t ${isDark ? 'border-zinc-900' : 'border-zinc-200'}`}>
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400">
-                    Drop-Off Location *
-                  </label>
-                  <div className={`flex border rounded overflow-hidden ${isDark ? 'border-zinc-900' : 'border-zinc-200'}`}>
-                    <button
-                      type="button"
-                      onClick={() => setDropoffType('address')}
-                      className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                        dropoffType === 'address' ? 'bg-[#cda250]/15 text-[#cda250]' : 'text-zinc-500'
-                      }`}
-                    >
-                      Address
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDropoffType('airport')}
-                      className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                        dropoffType === 'airport' ? 'bg-[#cda250]/15 text-[#cda250]' : 'text-zinc-500'
-                      }`}
-                    >
-                      Airport
-                    </button>
+              {/* Dropoff Location & Type */}
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="text-xs uppercase tracking-wider text-[#8c92ac] font-semibold">Drop-off Location</label>
+                  <div className="flex bg-[#1a1d29] rounded-md p-0.5 border border-[#2a2d3d]">
+                    {['address', 'airport'].map((type) => (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, dropoffType: type })}
+                        className={`px-3 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${
+                          formData.dropoffType === type ? 'bg-[#d4af37] text-black' : 'text-[#8c92ac]'
+                        }`}
+                      >
+                        {type}
+                      </button>
+                    ))}
                   </div>
                 </div>
-
                 <input
                   type="text"
                   name="dropoffAddress"
-                  placeholder={dropoffType === 'airport' ? 'Enter Destination Airport Code (e.g. ORD)' : 'Enter Destination Address'}
+                  placeholder="Enter Destination Location (Optional for Hourly)"
                   value={formData.dropoffAddress}
-                  onChange={handleInputChange}
-                  className={`w-full border rounded p-3 text-xs focus:outline-none focus:border-[#cda250] placeholder-zinc-400 transition-colors duration-300 ${
-                    isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-                  }`}
+                  onChange={handleChange}
+                  className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none placeholder-[#4a4f69]"
                 />
               </div>
-            )}
 
-            {/* Stops management */}
-            <div className="space-y-4">
-              {stops.map((stop, index) => (
-                <div key={stop.id} className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#cda250]">
-                      Stop #{index + 1} Address
-                    </label>
-                    <button 
-                      type="button"
-                      onClick={() => removeStop(stop.id)}
-                      className="text-red-500 hover:text-red-600 transition-colors cursor-pointer"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
+              {/* Intermediate Stops */}
+              <div>
+                <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Intermediate Stops</label>
+                <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="Enter Midway Stop Location"
-                    value={stop.address}
-                    onChange={(e) => handleStopChange(stop.id, e.target.value)}
-                    className={`w-full border rounded p-3 text-xs focus:outline-none focus:border-[#cda250] placeholder-zinc-400 transition-colors duration-300 ${
-                      isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-                    }`}
+                    placeholder="Add a stop address"
+                    value={newStop}
+                    onChange={(e) => setNewStop(e.target.value)}
+                    className="flex-1 bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm outline-none placeholder-[#4a4f69]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddStop}
+                    className="px-4 py-2 bg-[#1a1d29] border border-[#2a2d3d] rounded-lg text-xs font-semibold text-[#d4af37] hover:border-[#d4af37]"
+                  >
+                    + Add Stop
+                  </button>
+                </div>
+                {formData.stops.length > 0 && (
+                  <ul className="mt-3 space-y-2">
+                    {formData.stops.map((stop, idx) => (
+                      <li key={idx} className="flex justify-between items-center bg-[#1a1d29] border border-[#2a2d3d] p-2.5 rounded-lg text-sm text-[#f3e9dc]">
+                        <span>{stop.address}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveStop(idx)}
+                          className="text-red-400 text-xs hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* Passenger Count */}
+              <div className="flex justify-between items-center bg-[#1a1d29] border border-[#2a2d3d] p-4 rounded-lg">
+                <div>
+                  <span className="text-xs uppercase tracking-wider text-[#8c92ac] font-semibold block">Passenger Count *</span>
+                  <span className="text-[11px] text-[#5a5f78]">Select total passengers traveling</span>
+                </div>
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setFormData((prev) => ({ ...prev, passengerCount: Math.max(1, prev.passengerCount - 1) }))}
+                    className="w-9 h-9 rounded-lg bg-[#12141c] border border-[#2a2d3d] text-[#f3e9dc] flex items-center justify-center font-bold hover:border-[#d4af37]"
+                  >
+                    -
+                  </button>
+                  <span className="text-lg font-bold text-[#f3e9dc] w-4 text-center">{formData.passengerCount}</span>
+                  <button
+                    type="button"
+                    onClick={() => setFormData((prev) => ({ ...prev, passengerCount: prev.passengerCount + 1 }))}
+                    className="w-9 h-9 rounded-lg bg-[#12141c] border border-[#2a2d3d] text-[#f3e9dc] flex items-center justify-center font-bold hover:border-[#d4af37]"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Next Step Button */}
+              <div className="flex justify-end pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!formData.pickupDateTime || !formData.pickupAddress) {
+                      setErrorMessage('Please fill in all required itinerary fields.');
+                      return;
+                    }
+                    setErrorMessage('');
+                    setStep(2);
+                  }}
+                  className="bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition-all"
+                >
+                  Select Vehicle &rarr;
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2: VEHICLE SELECTION */}
+          {step === 2 && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-2xl font-serif text-[#f3e9dc]">Step 2: Choose Your Fleet</h2>
+                  <p className="text-sm text-[#8c92ac] mt-1">Select a curated premium configuration tailored to passenger volume and safety.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="text-xs uppercase tracking-wider text-[#8c92ac] hover:text-[#d4af37]"
+                >
+                  &larr; Back
+                </button>
+              </div>
+
+              {loadingVehicles ? (
+                <p className="text-center py-12 text-[#8c92ac]">Loading fleet catalog...</p>
+              ) : vehicles.length === 0 ? (
+                <p className="text-center py-12 text-red-400">No vehicles found in database. Please seed your backend.</p>
+              ) : (
+                <div className="space-y-4">
+                  {vehicles.map((veh) => {
+                    const vehId = veh._id || veh.id;
+                    const isSelected = formData.selectedVehicle?.id === vehId;
+                    const imageUrl = veh.image?.url || veh.image;
+                    const vehicleName = veh.name || veh.model;
+                    const vehicleClass = veh.class || veh.category;
+                    const vehicleCapacity = veh.capacity || veh.specs?.passengers || '2';
+                    const vehicleLuggage = veh.luggage || veh.specs?.luggage || '2';
+                    const vehiclePrice = veh.price || veh.total || '150';
+
+                    return (
+                      <div
+                        key={vehId}
+                        onClick={() => setFormData({ 
+                          ...formData, 
+                          selectedVehicle: {
+                            id: vehId,
+                            name: vehicleName,
+                            class: vehicleClass,
+                            capacity: String(vehicleCapacity),
+                            luggage: String(vehicleLuggage),
+                            price: Number(vehiclePrice),
+                            total: Number(vehiclePrice),
+                            image: imageUrl || ''
+                          } 
+                        })}
+                        className={`bg-[#1a1d29] border rounded-xl p-5 cursor-pointer transition-all flex flex-col md:flex-row items-center gap-6 ${
+                          isSelected ? 'border-[#d4af37] shadow-lg shadow-[#d4af37]/10 bg-[#1d2030]' : 'border-[#2a2d3d] hover:border-[#4a4f69]'
+                        }`}
+                      >
+                        {imageUrl && (
+                          <img src={imageUrl} alt={vehicleName} className="w-full md:w-56 h-32 object-cover rounded-lg border border-[#2a2d3d]" />
+                        )}
+                        <div className="flex-1 w-full">
+                          <h3 className="text-lg font-serif font-bold text-[#f3e9dc]">{vehicleName}</h3>
+                          <p className="text-xs text-[#8c92ac] mt-0.5">{vehicleClass}</p>
+                          <div className="flex gap-4 mt-3 text-xs text-[#8c92ac]">
+                            <span>👥 {vehicleCapacity} Passengers</span>
+                            <span>🧳 {vehicleLuggage} Bags</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="flex justify-between pt-6">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="bg-[#1a1d29] border border-[#2a2d3d] text-[#8c92ac] px-6 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold hover:border-[#d4af37]"
+                >
+                  Adjust Itinerary
+                </button>
+                <button
+                  type="button"
+                  disabled={!formData.selectedVehicle}
+                  onClick={() => {
+                    if (!formData.selectedVehicle) {
+                      setErrorMessage('Please choose a vehicle configuration.');
+                      return;
+                    }
+                    setErrorMessage('');
+                    setStep(3);
+                  }}
+                  className={`px-8 py-4 rounded-xl text-xs uppercase tracking-wider font-bold shadow-lg transition-all ${
+                    formData.selectedVehicle
+                      ? 'bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black hover:brightness-110'
+                      : 'bg-[#1a1d29] border border-[#2a2d3d] text-[#4a4f69] cursor-not-allowed'
+                  }`}
+                >
+                  Passenger Details &rarr;
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: PASSENGER INFO & CHECKOUT */}
+          {step === 3 && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h2 className="text-2xl font-serif text-[#f3e9dc]">Step 3: Account & Passenger Checkout</h2>
+                    <p className="text-sm text-[#8c92ac] mt-1">Input your communication channels. Chauffeur route logs and invoice receipts are routed here.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="text-xs uppercase tracking-wider text-[#8c92ac] hover:text-[#d4af37]"
+                  >
+                    &larr; Back
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">First Name *</label>
+                    <input
+                      type="text"
+                      name="firstName"
+                      placeholder="John"
+                      value={formData.firstName}
+                      onChange={handleChange}
+                      className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Last Name *</label>
+                    <input
+                      type="text"
+                      name="lastName"
+                      placeholder="Doe"
+                      value={formData.lastName}
+                      onChange={handleChange}
+                      className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Primary Email *</label>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="john.doe@corporate.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+                    required
                   />
                 </div>
-              ))}
 
-              <button 
-                type="button"
-                onClick={addStop}
-                className="flex items-center space-x-2 text-xs uppercase tracking-wider font-semibold text-[#cda250] hover:text-[#b88f40] transition-colors cursor-pointer"
-              >
-                <Plus size={14} />
-                <span>Add Intermediate Stop</span>
-              </button>
-            </div>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Alternative / Assistant Email</label>
+                  <input
+                    type="email"
+                    name="optionalEmail"
+                    placeholder="assistant@corporate.com (Optional)"
+                    value={formData.optionalEmail}
+                    onChange={handleChange}
+                    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+                  />
+                </div>
 
-            {/* Passenger Counter Selector */}
-            <div className={`flex items-center justify-between pt-6 border-t ${isDark ? 'border-zinc-900' : 'border-zinc-200'}`}>
-              <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-400">
-                Passenger Count *
-              </span>
-              <div className="flex items-center space-x-4">
-                <button 
-                  type="button"
-                  onClick={() => setFormData(prev => ({ ...prev, passengerCount: Math.max(1, prev.passengerCount - 1) }))}
-                  className={`w-8 h-8 rounded border flex items-center justify-center hover:border-[#cda250] hover:text-[#cda250] text-zinc-500 transition-all cursor-pointer ${
-                    isDark ? 'border-zinc-900' : 'border-zinc-200'
-                  }`}
-                >
-                  -
-                </button>
-                <span className={`font-serif text-sm font-semibold w-6 text-center ${isDark ? 'text-zinc-100' : 'text-zinc-800'}`}>
-                  {formData.passengerCount}
-                </span>
-                <button 
-                  type="button"
-                  onClick={() => setFormData(prev => ({ ...prev, passengerCount: prev.passengerCount + 1 }))}
-                  className={`w-8 h-8 rounded border flex items-center justify-center hover:border-[#cda250] hover:text-[#cda250] text-zinc-500 transition-all cursor-pointer ${
-                    isDark ? 'border-zinc-900' : 'border-zinc-200'
-                  }`}
-                >
-                  +
-                </button>
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Phone Number *</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    placeholder="+1 (555) 000-0000"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Special Ride Instructions</label>
+                  <textarea
+                    name="specialInstructions"
+                    rows="3"
+                    placeholder="Let our chauffeur know of any dynamic requests, luggage parameters, or routing adjustments..."
+                    value={formData.specialInstructions}
+                    onChange={handleChange}
+                    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+                  ></textarea>
+                </div>
+
+                <div className="flex justify-between pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="bg-[#1a1d29] border border-[#2a2d3d] text-[#8c92ac] px-6 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold hover:border-[#d4af37]"
+                  >
+                    Fleet Catalog
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition-all disabled:opacity-50"
+                  >
+                    {submitting ? 'Processing Request...' : 'Request Booking \u2192'}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            {/* Next Step Action */}
-            <div className="flex justify-end pt-6">
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="px-10 py-4 bg-[#cda250] hover:bg-[#b88f40] text-neutral-950 text-xs font-bold uppercase tracking-[0.25em] rounded transition-all duration-300 flex items-center space-x-2 shadow-lg shadow-[#cda250]/15 cursor-pointer"
-              >
-                <span>Select Vehicle</span>
-                <ChevronRight size={14} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ================= STEP 2: VEHICLE FLEET SELECTION ================= */}
-        {step === 2 && (
-          <div className="space-y-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className={`font-serif text-2xl font-light mb-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
-                  Step 2: Choose Your Fleet
-                </h3>
-                <p className={`text-xs font-light ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                  Select a curated premium configuration tailored to passenger volume and safety.
-                </p>
-              </div>
-              <button 
-                type="button"
-                onClick={() => setStep(1)}
-                className="flex items-center space-x-2 text-xs uppercase tracking-wider text-zinc-400 hover:text-[#cda250] transition-colors cursor-pointer"
-              >
-                <ArrowLeft size={14} />
-                <span>Back</span>
-              </button>
-            </div>
-
-            {/* Vehicle Cards Grid */}
-            <div className="space-y-4">
-              {vehicles.map((v) => (
-                <div 
-                  key={v.id}
-                  onClick={() => setSelectedVehicle(v)}
-                  className={`group relative grid grid-cols-1 md:grid-cols-12 gap-6 p-6 rounded-lg cursor-pointer transition-all duration-500 ease-out border ${
-                    selectedVehicle?.id === v.id
-                      ? 'border-[#cda250] bg-[#cda250]/5 shadow-xl shadow-[#cda250]/5'
-                      : isDark 
-                        ? 'border-zinc-900 bg-zinc-900/45 hover:border-zinc-800' 
-                        : 'border-zinc-200 bg-zinc-50/50 hover:border-zinc-400'
-                  }`}
-                >
-                  <div className="md:col-span-4 h-36 md:h-24 w-full rounded overflow-hidden">
-                    <img src={v.image} alt={v.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                  </div>
-
-                  <div className="md:col-span-5 flex flex-col justify-center space-y-1.5">
-                    <h4 className={`font-serif text-base group-hover:text-[#cda250] transition-colors duration-300 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
-                      {v.name}
-                    </h4>
-                    <p className="text-[11px] text-zinc-400 font-light">{v.class}</p>
-                    <div className="flex items-center gap-4 text-[10px] text-zinc-400 pt-1">
-                      <span className="flex items-center gap-1"><Users size={11} className="text-[#cda250]" /> {v.capacity}</span>
-                      <span className="flex items-center gap-1"><Briefcase size={11} className="text-[#cda250]" /> {v.luggage}</span>
+              {/* Safeguards Sidebar */}
+              <div className="space-y-4 pt-8 lg:pt-0">
+                <div className="bg-[#1a1d29] border border-[#2a2d3d] rounded-xl p-5 space-y-4">
+                  <div className="flex gap-3">
+                    <span className="text-[#d4af37] text-xl">🛡️</span>
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#f3e9dc]">All-Inclusive Luxury</h4>
+                      <p className="text-xs text-[#8c92ac] mt-1 leading-relaxed">Dynamic fuel charges, chauffeur gratuity, and local processing tolls are pre-configured into your service plan.</p>
                     </div>
                   </div>
-
-                  <div className="md:col-span-3 flex flex-col items-start md:items-end justify-center">
-                    <span className="text-[10px] text-zinc-400">{v.price}</span>
-                    <span className={`font-serif text-xl font-bold mt-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}>{v.total}</span>
-                    <span className="text-[9px] uppercase tracking-widest text-[#cda250] font-bold">Est. Subtotal</span>
+                  <hr className="border-[#2a2d3d]" />
+                  <div className="flex gap-3">
+                    <span className="text-[#d4af37] text-xl">🔒</span>
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#f3e9dc]">Free Reservation Safeguards</h4>
+                      <p className="text-xs text-[#8c92ac] mt-1 leading-relaxed">Cancel your arrangement up to 24 hours prior to departure for zero premium adjustments.</p>
+                    </div>
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
+          )}
 
-            {/* Navigation Footer */}
-            <div className={`flex justify-between pt-6 border-t ${isDark ? 'border-zinc-900' : 'border-zinc-200'}`}>
+          {/* STEP 4: CONFIRMATION SUCCESS */}
+          {step === 4 && (
+            <div className="text-center py-16 space-y-6">
+              <div className="w-20 h-20 bg-[#d4af37]/10 border border-[#d4af37] text-[#d4af37] rounded-full flex items-center justify-center text-3xl mx-auto">
+                ✓
+              </div>
+              <h2 className="text-3xl font-serif text-[#f3e9dc]">Arrangement Confirmed</h2>
+              <p className="text-sm text-[#8c92ac] max-w-md mx-auto">
+                Your reservation request has been registered successfully. A dispatch confirmation email has been routed to your contact inbox.
+              </p>
               <button
                 type="button"
-                onClick={() => setStep(1)}
-                className={`px-6 py-4 border text-xs font-bold uppercase tracking-widest rounded transition-all duration-300 cursor-pointer ${
-                  isDark 
-                    ? 'border-zinc-900 hover:border-zinc-800 text-zinc-500 hover:text-zinc-100' 
-                    : 'border-zinc-200 hover:border-zinc-400 text-zinc-500 hover:text-zinc-800'
-                }`}
+                onClick={() => {
+                  setStep(1);
+                  setFormData({
+                    tripType: 'hourly',
+                    duration: '3 Hours (Minimum)',
+                    orderType: 'Corporate Travel',
+                    pickupDateTime: '',
+                    pickupType: 'address',
+                    pickupAddress: '',
+                    airline: '',
+                    flightNumber: '',
+                    dropoffType: 'address',
+                    dropoffAddress: '',
+                    stops: [],
+                    passengerCount: 2,
+                    selectedVehicle: null,
+                    firstName: '',
+                    lastName: '',
+                    email: '',
+                    optionalEmail: '',
+                    phone: '',
+                    specialInstructions: '',
+                  });
+                }}
+                className="bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition-all"
               >
-                Adjust Itinerary
-              </button>
-              <button
-                type="button"
-                disabled={!selectedVehicle}
-                onClick={() => setStep(3)}
-                className="px-10 py-4 bg-[#cda250] hover:bg-[#b88f40] disabled:bg-zinc-200 dark:disabled:bg-zinc-900 disabled:text-zinc-400 dark:disabled:text-zinc-700 text-neutral-950 text-xs font-bold uppercase tracking-[0.25em] rounded transition-all duration-300 flex items-center space-x-2 shadow-lg shadow-[#cda250]/15 cursor-pointer"
-              >
-                <span>Passenger Details</span>
-                <ChevronRight size={14} />
+                Book Another Trip
               </button>
             </div>
-          </div>
-        )}
-
-        {/* ================= STEP 3: CONTACT & CONFIRMATION ================= */}
-    {step === 3 && (
-  <form onSubmit={handleSubmit} className="space-y-8">
-    <div className="flex items-center justify-between">
-      <div>
-        <h3 className={`font-serif text-2xl font-light mb-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
-          Step 3: Account & Passenger Checkout
-        </h3>
-        <p className={`text-xs font-light ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-          Input your communication channels. Chauffeur route logs and invoice receipts are routed here.
-        </p>
+          )}
+        </form>
       </div>
-      <button 
-        type="button"
-        onClick={() => setStep(2)}
-        className="flex items-center space-x-2 text-xs uppercase tracking-wider text-zinc-400 hover:text-[#cda250] transition-colors cursor-pointer"
-      >
-        <ArrowLeft size={14} />
-        <span>Back</span>
-      </button>
     </div>
-
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      
-      {/* Form Fields Column */}
-      <div className="lg:col-span-8 space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col space-y-1">
-            <label className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">First Name *</label>
-            <input 
-              required
-              type="text" 
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleInputChange}
-              placeholder="John" 
-              className={`border rounded p-2.5 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-                isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-              }`} 
-            />
-          </div>
-          <div className="flex flex-col space-y-1">
-            <label className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Last Name *</label>
-            <input 
-              required
-              type="text" 
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleInputChange}
-              placeholder="Doe" 
-              className={`border rounded p-2.5 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-                isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-              }`} 
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-col space-y-1">
-          <label className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Primary Email *</label>
-          <input 
-            required
-            type="email" 
-            name="email"
-            value={formData.email}
-            onChange={handleInputChange}
-            placeholder="john.doe@corporate.com" 
-            className={`border rounded p-2.5 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-              isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-            }`} 
-          />
-        </div>
-
-        <div className="flex flex-col space-y-1">
-          <label className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Alternative / Assistant Email</label>
-          <input 
-            type="email" 
-            name="optionalEmail"
-            value={formData.optionalEmail}
-            onChange={handleInputChange}
-            placeholder="assistant@corporate.com (Optional)" 
-            className={`border rounded p-2.5 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-              isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-            }`} 
-          />
-        </div>
-
-        <div className="flex flex-col space-y-1">
-          <label className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Phone Number *</label>
-          <input 
-            required
-            type="tel" 
-            name="phone"
-            value={formData.phone}
-            onChange={handleInputChange}
-            placeholder="+1 (555) 000-0000" 
-            className={`border rounded p-2.5 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 ${
-              isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-            }`} 
-          />
-        </div>
-
-        <div className="flex flex-col space-y-1">
-          <label className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Special Ride Instructions</label>
-          <textarea 
-            name="specialInstructions"
-            rows={3}
-            value={formData.specialInstructions}
-            onChange={handleInputChange}
-            placeholder="Let our chauffeur know of any dynamic requests, luggage parameters, or routing adjustments..." 
-            className={`border rounded p-2.5 text-xs focus:outline-none focus:border-[#cda250] transition-colors duration-300 resize-none ${
-              isDark ? 'bg-zinc-950 border-zinc-900 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-            }`} 
-          />
-        </div>
-      </div>
-
-      {/* Security & Guarantees Column */}
-      <div className="lg:col-span-4 space-y-6 pt-4 lg:pt-0">
-        <div className="space-y-4">
-          <div className="flex items-start space-x-3 text-xs">
-            <ShieldCheck size={16} className="text-[#cda250] shrink-0 mt-0.5" />
-            <p className="text-[11px] leading-relaxed text-zinc-400 font-light">
-              <strong className="text-zinc-300">All-Inclusive Luxury.</strong> Dynamic fuel charges, chauffeur gratuity, and local processing tolls are pre-calculated into your fare receipt.
-            </p>
-          </div>
-          <div className="flex items-start space-x-3 text-xs">
-            <ShieldCheck size={16} className="text-[#cda250] shrink-0 mt-0.5" />
-            <p className="text-[11px] leading-relaxed text-zinc-400 font-light">
-              <strong className="text-zinc-300">Free Reservation Safeguards.</strong> Cancel your arrangement up to 24 hours prior to departure for zero premium adjustments.
-            </p>
-          </div>
-        </div>
-      </div>
-  
-    </div>
-
-    {/* Final Steps Navigation & Submit */}
-    <div className={`flex justify-between pt-6 border-t ${isDark ? 'border-zinc-900' : 'border-zinc-200'}`}>
-      <button
-        type="button"
-        onClick={() => setStep(2)}
-        className={`px-6 py-4 border text-xs font-bold uppercase tracking-widest rounded transition-all duration-300 cursor-pointer ${
-          isDark 
-            ? 'border-zinc-900 hover:border-zinc-800 text-zinc-500 hover:text-zinc-100' 
-            : 'border-zinc-200 hover:border-zinc-400 text-zinc-500 hover:text-zinc-800'
-        }`}
-      >
-        Fleet Catalog
-      </button>
-      <button
-        type="submit"
-        className="px-10 py-4 bg-[#cda250] hover:bg-[#b88f40] text-neutral-950 text-xs font-bold uppercase tracking-[0.25em] rounded transition-all duration-300 flex items-center space-x-2 shadow-lg shadow-[#cda250]/15 cursor-pointer"
-      >
-        <span>Request Booking</span>
-        <ChevronRight size={14} />
-      </button>
-    </div>
-  </form>
-)}
-      </div>
-    </div></section>
   );
-}
+};
+
+export default BookingEngine;
