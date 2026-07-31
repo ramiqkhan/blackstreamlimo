@@ -1,133 +1,104 @@
-import React, { useState, useMemo } from 'react';
-import { Users, Briefcase, ShieldCheck, Sparkles, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
-import img2 from '../../assets/cars/img2.jpg'; 
-import img4 from '../../assets/cars/img4.jpg'; 
-import Eqs from '../../assets/cars/EQS.jpg'; 
-import cad from '../../assets/cars/cad.jpg'; 
-import img8 from '../../assets/cars/img8.jpg'; 
-import img10 from '../../assets/cars/img10.jpg'; 
-import exp from '../../assets/cars/exsprinter.jpg'; 
-import img6 from '../../assets/cars/img6.jpg'; 
-import shuttlesp from '../../assets/cars/shuttlesp.jpg'; 
-
-// 1. Scalable Fleet Dataset (Easily expand to 10, 20, or more cars)
-const FLEET_DATA = [
-  // --- EXECUTIVE SEDANS ---
-  {
-    id: 's-class',
-    category: 'Sedans',
-    model: 'Mercedes-Benz S-Class',
-    tagline: 'The Absolute Standard of First-Class Travel',
-    description: 'A masterpiece of intelligence and comfort. Features active air ride suspension, climate-controlled massage seats, and an ultra-quiet cabin tailored for executive travel.',
-    specs: { passengers: '3 Pax', luggage: '3 Bags', safety: 'Pre-Safe Assist', comfort: 'Executive Seating' },
-    image: Eqs
-  },
-  {
-    id: 'bmw-7',
-    category: 'Sedans',
-    model: 'BMW 7 Series',
-    tagline: 'Modern Luxury Meets Dynamic Design',
-    description: 'Bold styling combined with cutting-edge digital integrations. Features an panoramic glass roof, customizable ambient lighting, and next-generation rear theater capabilities.',
-    specs: { passengers: '3 Pax', luggage: '3 Bags', safety: 'Active Driving Assist', comfort: 'Theater Screen' },
-    image: img2
-  },
-  {
-    id: 'eqs',
-    category: 'Sedans',
-    model: 'Mercedes-Benz EQS Sedan',
-    tagline: 'The Future of All-Electric Luxury',
-    description: 'Electric mobility elevated to premium executive standards. Whisper-quiet, emissions-free travel boasting hyper-screen dashboards and supreme aerodynamic comfort.',
-    specs: { passengers: '3 Pax', luggage: '3 Bags', safety: 'Distronic Plus', comfort: 'Zero-Emission Quiet' },
-    image: img4
-  },
-
-  // --- PREMIUM SUVS ---
-  {
-    id: 'escalade',
-    category: 'SUVs',
-    model: 'Cadillac Escalade ESV',
-    tagline: 'The Pinnacle of Command & Presence',
-    description: 'Plush, extra-long executive wheelbase with extensive cabin room. Perfectly accommodates private groups and corporate clients requiring high-security road dominance.',
-    specs: { passengers: '6 Pax', luggage: '6 Bags', safety: 'AWD Secure', comfort: 'Magnetic Ride Control' },
-    image: cad
-  },
-  {
-    id: 'navigator',
-    category: 'SUVs',
-    model: 'Lincoln Navigator L',
-    tagline: 'Serene Sanctuary for the Road Ahead',
-    description: 'Crafted for VIP comfort. Features Perfect Position 30-way adjustable leather seats, Revel Ultima premium audio, and generous cargo capacity for long-distance transfers.',
-    specs: { passengers: '6 Pax', luggage: '6 Bags', safety: 'Co-Pilot 360', comfort: 'Massaging Seats' },
-    image: img8
-  },
-  {
-    id: 'suburban',
-    category: 'SUVs',
-    model: 'Chevrolet Suburban Premier',
-    tagline: 'The Classic Standard for Group Utility',
-    description: 'Spacious, reliable, and premium. A luxury standard for airport shuttle missions, families, and high-capacity luggage routes across the metropolitan landscape.',
-    specs: { passengers: '7 Pax', luggage: '7 Bags', safety: 'Lane Keep Assist', comfort: 'Tri-Zone Climate' },
-    image: img10
-  },
-
-  // --- EXECUTIVE SPRINTERS & LIMO BUSES ---
-  {
-    id: 'sprinter-exec',
-    category: 'Sprinters',
-    model: 'Mercedes-Benz Sprinter (Executive)',
-    tagline: 'Corporate Class Group Transportation',
-    description: 'Designed for corporate retreats, business teams, and high-end group airport shuttle transfers. Features dynamic standing height and individual power ports.',
-    specs: { passengers: '14 Pax', luggage: '14 Bags', safety: 'Crosswind Assist', comfort: 'High-Roof Standing' },
-    image: exp
-  },
-  {
-    id: 'sprinter-limo',
-    category: 'Sprinters',
-    model: 'Mercedes-Benz Sprinter (Limo)',
-    tagline: 'A Luxury Party Lounge on Wheels',
-    description: 'The ultimate entertainment vehicle. Outfitted with premium leather U-shaped seating, fiber-optic color ceilings, wet bars, and professional studio sound.',
-    specs: { passengers: '14 Pax', luggage: '10 Bags', safety: 'Active Brake Assist', comfort: 'RGB Ceiling & Smart TV' },
-    image: img6
-  },
-  {
-    id: 'liner',
-    category: 'Sprinters',
-    model: 'Luxury Coach Bus',
-    tagline: 'Grand Scale VIP Group Logistics',
-    description: 'For corporate events, weddings, and long-range road excursions. Blends heavy commercial structural safety with jet-like interior luxury styling.',
-    specs: { passengers: '27 Pax', luggage: '27 Bags', safety: 'Full Air Brakes', comfort: 'Onboard Lavatory' },
-    image: shuttlesp
-  }
-];
-
-// Helper to filter out unique categories
-const CATEGORIES = ['All', 'Sedans', 'SUVs', 'Sprinters'];
+import React, { useState, useMemo, useEffect } from 'react';
+import { Users, Briefcase, ShieldCheck, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function ScalingFleetShowcase() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [fleetData, setFleetData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState(null);
 
-  // 1. Dynamically Filter Fleet list based on Selected Category
+  // Fetch vehicles from the deployed backend API on mount
+  useEffect(() => {
+    fetch('https://blackstreamlimo-backend.vercel.app/api/vehicles')
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to fetch fleet collection (Status: ${res.status})`);
+        }
+        return res.json();
+      })
+      .then((result) => {
+        // Extract the array correctly from result.data or fallback safely
+        const rawVehicles = Array.isArray(result) ? result : (result.data || []);
+
+        // Map backend schema fields to match component expectations safely
+        const formattedData = rawVehicles.map((item) => ({
+          id: item._id || item.id || item.customId,
+          category: item.category || 'Sedans',
+          model: item.model || 'Luxury Vehicle',
+          tagline: item.tagline || 'Excellence in Motion',
+          description: item.description || 'Experience ultimate comfort and premier luxury performance.',
+          specs: {
+            passengers: item.specs?.passengers || '3 Pax',
+            luggage: item.specs?.luggage || '3 Bags',
+            safety: item.specs?.safety || 'Standard',
+            comfort: item.specs?.comfort || 'Luxury',
+          },
+          image: item.image?.url || item.image || ''
+        }));
+        
+        setFleetData(formattedData);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error('Error fetching fleet data:', err);
+        setErrorMessage('Unable to connect to the fleet server. Please try again later.');
+        setLoading(false);
+      });
+  }, []);
+
+  // Dynamically extract unique categories from actual database items, keeping 'All' first
+  const categories = useMemo(() => {
+    const uniqueCats = Array.from(new Set(fleetData.map((car) => car.category)));
+    return ['All', ...uniqueCats];
+  }, [fleetData]);
+
+  // Dynamically filter Fleet list based on Selected Category
   const filteredFleet = useMemo(() => {
-    setCurrentIndex(0); // Reset sliding deck position when changing tabs
-    if (selectedCategory === 'All') return FLEET_DATA;
-    return FLEET_DATA.filter(car => car.category === selectedCategory);
+    if (selectedCategory === 'All') return fleetData;
+    return fleetData.filter((car) => car.category === selectedCategory);
+  }, [selectedCategory, fleetData]);
+
+  // Reset index safely when category changes or filtered list updates
+  useEffect(() => {
+    setCurrentIndex(0);
   }, [selectedCategory]);
 
   // Current active car from the filtered slice
-  const activeCar = filteredFleet[currentIndex] || FLEET_DATA[0];
+  const activeCar = filteredFleet[currentIndex] || fleetData[0];
 
   // Paginated slider controllers
   const handleNext = () => {
+    if (filteredFleet.length === 0) return;
     setCurrentIndex((prev) => (prev + 1) % filteredFleet.length);
   };
 
   const handlePrev = () => {
+    if (filteredFleet.length === 0) return;
     setCurrentIndex((prev) => (prev - 1 + filteredFleet.length) % filteredFleet.length);
   };
 
+  if (loading) {
+    return (
+      <section className="relative overflow-hidden border-t border-b border-[#cda250]/20 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-900 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300 flex justify-center items-center min-h-[500px]">
+        <div className="text-[#cda250] font-serif tracking-widest uppercase text-sm animate-pulse">Loading Fleet Collection...</div>
+      </section>
+    );
+  }
+
+  if (errorMessage || fleetData.length === 0) {
+    return (
+      <section className="relative overflow-hidden border-t border-b border-[#cda250]/20 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-900 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300 flex justify-center items-center min-h-[500px]">
+        <div className="text-stone-400 font-serif tracking-widest uppercase text-sm text-center px-4">
+          {errorMessage || 'No vehicles found in collection.'}
+        </div>
+      </section>
+    );
+  }
+
   return (
-<section className="relative overflow-hidden border-t border-b border-[#cda250]/20 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-900 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300">      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-t border-b border-[#cda250]/20 bg-gradient-to-b from-zinc-100 via-white to-zinc-100 dark:from-zinc-900 dark:via-black dark:to-zinc-900 py-24 text-zinc-800 dark:text-stone-100 transition-all duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header and Filter Controls Row */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-12 md:mb-16">
@@ -140,9 +111,9 @@ export default function ScalingFleetShowcase() {
             </h2>
           </div>
 
-          {/* Luxury Fleet Filtering Tabs */}
+          {/* Dynamic Luxury Fleet Filtering Tabs */}
           <div className="flex flex-wrap gap-2 bg-neutral-900/40 p-1.5 rounded border border-neutral-900 self-start">
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
@@ -168,17 +139,17 @@ export default function ScalingFleetShowcase() {
             <div className="space-y-4">
               <div className="flex items-center space-x-2">
                 <span className="text-[10px] uppercase tracking-[0.3em] text-[#cda250] font-bold px-2 py-0.5 bg-[#cda250]/10 border border-[#cda250]/20 rounded-sm">
-                  {activeCar.category}
+                  {activeCar?.category}
                 </span>
               </div>
               <h3 className="font-serif text-2xl sm:text-4xl text-white font-light tracking-wide leading-tight">
-                {activeCar.model}
+                {activeCar?.model}
               </h3>
               <p className="text-[#cda250] text-xs uppercase tracking-[0.2em] font-medium">
-                {activeCar.tagline}
+                {activeCar?.tagline}
               </p>
               <p className="text-stone-400 text-xs sm:text-sm font-light leading-relaxed">
-                {activeCar.description}
+                {activeCar?.description}
               </p>
             </div>
 
@@ -190,7 +161,7 @@ export default function ScalingFleetShowcase() {
                 </div>
                 <div>
                   <span className="text-[9px] uppercase tracking-wider text-zinc-500 block">Capacity</span>
-                  <span className="text-xs font-semibold text-stone-200">{activeCar.specs.passengers}</span>
+                  <span className="text-xs font-semibold text-stone-200">{activeCar?.specs?.passengers}</span>
                 </div>
               </div>
 
@@ -200,7 +171,7 @@ export default function ScalingFleetShowcase() {
                 </div>
                 <div>
                   <span className="text-[9px] uppercase tracking-wider text-zinc-500 block">Luggage</span>
-                  <span className="text-xs font-semibold text-stone-200">{activeCar.specs.luggage}</span>
+                  <span className="text-xs font-semibold text-stone-200">{activeCar?.specs?.luggage}</span>
                 </div>
               </div>
 
@@ -210,7 +181,7 @@ export default function ScalingFleetShowcase() {
                 </div>
                 <div>
                   <span className="text-[9px] uppercase tracking-wider text-zinc-500 block">Security Specs</span>
-                  <span className="text-xs font-semibold text-stone-200">{activeCar.specs.safety}</span>
+                  <span className="text-xs font-semibold text-stone-200">{activeCar?.specs?.safety}</span>
                 </div>
               </div>
 
@@ -220,7 +191,7 @@ export default function ScalingFleetShowcase() {
                 </div>
                 <div>
                   <span className="text-[9px] uppercase tracking-wider text-zinc-500 block">Premium Feature</span>
-                  <span className="text-xs font-semibold text-stone-200">{activeCar.specs.comfort}</span>
+                  <span className="text-xs font-semibold text-stone-200">{activeCar?.specs?.comfort}</span>
                 </div>
               </div>
             </div>
@@ -228,12 +199,12 @@ export default function ScalingFleetShowcase() {
             {/* Navigation Buttons and Booking Integration */}
             <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
               <a
-                href={`/book?vehicle=${encodeURIComponent(activeCar.model.toLowerCase())}`}
+                href={`/book?vehicle=${encodeURIComponent(activeCar?.model?.toLowerCase() || '')}`}
                 className="w-full sm:w-auto relative group/btn overflow-hidden border border-[#cda250]/60 text-white hover:text-neutral-950 px-8 py-4 rounded text-xs font-bold uppercase tracking-[0.25em] transition-colors duration-300 flex items-center justify-center space-x-3"
               >
                 <span className="absolute inset-0 bg-[#cda250] transform -translate-x-full group-hover/btn:translate-x-0 transition-transform duration-500 ease-out z-0" />
                 <span className="relative z-10 flex items-center space-x-3">
-                  <span>Reserve {activeCar.category.slice(0, -1)}</span>
+                  <span>Reserve {activeCar?.category ? activeCar.category.slice(0, -1) : 'Vehicle'}</span>
                   <svg className="w-4 h-4 transform group-hover/btn:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                   </svg>
@@ -272,9 +243,9 @@ export default function ScalingFleetShowcase() {
               </div>
 
               <img
-                key={activeCar.id}
-                src={activeCar.image}
-                alt={activeCar.model}
+                key={activeCar?.id}
+                src={activeCar?.image}
+                alt={activeCar?.model}
                 className="w-full h-full object-cover transition-transform duration-1000 ease-out scale-100 group-hover/stage:scale-105"
               />
               

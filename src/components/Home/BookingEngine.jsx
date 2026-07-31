@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
-// Define your backend API base URL (change port if your backend runs on 5000, 3000, etc.)
-const API_BASE_URL = 'http://localhost:5000';
+// Define your backend API base URL
+const API_BASE_URL = 'https://blackstreamlimo-backend.vercel.app';
 
 const BookingEngine = () => {
   const [step, setStep] = useState(1);
@@ -61,11 +61,12 @@ const BookingEngine = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // Fixed Intermediate Stop Handler
   const handleAddStop = () => {
     if (!newStop.trim()) return;
     setFormData((prev) => ({
       ...prev,
-      stops: [...prev.stops, { address: newStop }],
+      stops: [...prev.stops, { address: newStop.trim() }],
     }));
     setNewStop('');
   };
@@ -84,7 +85,6 @@ const BookingEngine = () => {
     setSuccessMessage('');
 
     try {
-      // Sanitize and format date for backend Mongoose schema
       const formattedDate = formData.pickupDateTime ? new Date(formData.pickupDateTime) : null;
 
       const payload = {
@@ -101,7 +101,6 @@ const BookingEngine = () => {
         stops: formData.stops,
         passengerCount: Number(formData.passengerCount),
         
-        // Ensure selectedVehicle matches subdocument schema fields (including 'price')
         selectedVehicle: formData.selectedVehicle ? {
           id: String(formData.selectedVehicle.id),
           name: String(formData.selectedVehicle.name),
@@ -144,23 +143,23 @@ const BookingEngine = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0c10] text-[#c5a880] font-sans p-6 flex flex-col items-center">
-      <div className="w-full max-w-4xl bg-[#12141c] border border-[#2a2d3d] rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen bg-[#0b0c10] text-[#c5a880] font-sans px-4 py-6 sm:px-6 lg:px-8 flex flex-col items-center">
+      <div className="w-full max-w-4xl bg-[#12141c] border border-[#2a2d3d] rounded-2xl p-4 sm:p-8 shadow-2xl">
         
         {/* Progress Header */}
-        <div className="flex justify-center items-center mb-10 relative">
+        <div className="flex justify-center items-center mb-8 sm:mb-10 relative">
           <div className="absolute top-1/2 left-1/4 right-1/4 h-[2px] bg-[#2a2d3d] -translate-y-1/2 z-0"></div>
-          <div className="flex justify-between w-2/3 relative z-10">
+          <div className="flex justify-between w-full sm:w-2/3 relative z-10 px-2 sm:px-0">
             {[1, 2, 3].map((s) => (
               <div key={s} className="flex flex-col items-center">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${
+                <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm ${
                   step === s || (step === 4 && s === 3)
                     ? 'bg-[#d4af37] text-black shadow-lg shadow-[#d4af37]/30' 
                     : 'bg-[#1a1d29] text-[#787c91] border border-[#2a2d3d]'
                 }`}>
                   {s}
                 </div>
-                <span className="text-[10px] tracking-widest uppercase mt-2 text-[#787c91]">
+                <span className="text-[9px] sm:text-[10px] tracking-widest uppercase mt-2 text-[#787c91] text-center">
                   {s === 1 ? 'Trip Details' : s === 2 ? 'Select Vehicle' : 'Passenger Info'}
                 </span>
               </div>
@@ -185,14 +184,14 @@ const BookingEngine = () => {
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-serif text-[#f3e9dc]">Step 1: Configure Itinerary</h2>
-                <p className="text-sm text-[#8c92ac] mt-1">Provide your pickup schedule, destination coordinates, and cabin specifications.</p>
+                <h2 className="text-xl sm:text-2xl font-serif text-[#f3e9dc]">Step 1: Configure Itinerary</h2>
+                <p className="text-xs sm:text-sm text-[#8c92ac] mt-1">Provide your pickup schedule, destination coordinates, and cabin specifications.</p>
               </div>
 
               {/* Trip Type Selector */}
               <div>
                 <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Trip Type *</label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
                     { id: 'hourly', label: 'Hourly Service' },
                     { id: 'oneway', label: 'One Way' },
@@ -264,7 +263,7 @@ const BookingEngine = () => {
 
               {/* Pickup Location & Type */}
               <div>
-                <div className="flex justify-between items-center mb-2">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
                   <label className="text-xs uppercase tracking-wider text-[#8c92ac] font-semibold">Pick-up Location *</label>
                   <div className="flex bg-[#1a1d29] rounded-md p-0.5 border border-[#2a2d3d]">
                     {['address', 'airport'].map((type) => (
@@ -291,7 +290,7 @@ const BookingEngine = () => {
                   required
                 />
                 {formData.pickupType === 'airport' && (
-                  <div className="grid grid-cols-2 gap-3 mt-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                     <input
                       type="text"
                       name="airline"
@@ -314,7 +313,7 @@ const BookingEngine = () => {
 
               {/* Dropoff Location & Type */}
               <div>
-                <div className="flex justify-between items-center mb-2">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
                   <label className="text-xs uppercase tracking-wider text-[#8c92ac] font-semibold">Drop-off Location</label>
                   <div className="flex bg-[#1a1d29] rounded-md p-0.5 border border-[#2a2d3d]">
                     {['address', 'airport'].map((type) => (
@@ -344,7 +343,7 @@ const BookingEngine = () => {
               {/* Intermediate Stops */}
               <div>
                 <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Intermediate Stops</label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     placeholder="Add a stop address"
@@ -355,7 +354,7 @@ const BookingEngine = () => {
                   <button
                     type="button"
                     onClick={handleAddStop}
-                    className="px-4 py-2 bg-[#1a1d29] border border-[#2a2d3d] rounded-lg text-xs font-semibold text-[#d4af37] hover:border-[#d4af37]"
+                    className="px-4 py-3 bg-[#1a1d29] border border-[#2a2d3d] rounded-lg text-xs font-semibold text-[#d4af37] hover:border-[#d4af37] text-center"
                   >
                     + Add Stop
                   </button>
@@ -364,11 +363,11 @@ const BookingEngine = () => {
                   <ul className="mt-3 space-y-2">
                     {formData.stops.map((stop, idx) => (
                       <li key={idx} className="flex justify-between items-center bg-[#1a1d29] border border-[#2a2d3d] p-2.5 rounded-lg text-sm text-[#f3e9dc]">
-                        <span>{stop.address}</span>
+                        <span className="truncate pr-2">{stop.address}</span>
                         <button
                           type="button"
                           onClick={() => handleRemoveStop(idx)}
-                          className="text-red-400 text-xs hover:underline"
+                          className="text-red-400 text-xs hover:underline shrink-0"
                         >
                           Remove
                         </button>
@@ -415,7 +414,7 @@ const BookingEngine = () => {
                     setErrorMessage('');
                     setStep(2);
                   }}
-                  className="bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition-all"
+                  className="w-full sm:w-auto bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition-all text-center"
                 >
                   Select Vehicle &rarr;
                 </button>
@@ -426,10 +425,10 @@ const BookingEngine = () => {
           {/* STEP 2: VEHICLE SELECTION */}
           {step === 2 && (
             <div className="space-y-6">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                 <div>
-                  <h2 className="text-2xl font-serif text-[#f3e9dc]">Step 2: Choose Your Fleet</h2>
-                  <p className="text-sm text-[#8c92ac] mt-1">Select a curated premium configuration tailored to passenger volume and safety.</p>
+                  <h2 className="text-xl sm:text-2xl font-serif text-[#f3e9dc]">Step 2: Choose Your Fleet</h2>
+                  <p className="text-xs sm:text-sm text-[#8c92ac] mt-1">Select a curated premium configuration tailored to passenger volume and safety.</p>
                 </div>
                 <button
                   type="button"
@@ -472,7 +471,7 @@ const BookingEngine = () => {
                             image: imageUrl || ''
                           } 
                         })}
-                        className={`bg-[#1a1d29] border rounded-xl p-5 cursor-pointer transition-all flex flex-col md:flex-row items-center gap-6 ${
+                        className={`bg-[#1a1d29] border rounded-xl p-4 sm:p-5 cursor-pointer transition-all flex flex-col md:flex-row items-center gap-6 ${
                           isSelected ? 'border-[#d4af37] shadow-lg shadow-[#d4af37]/10 bg-[#1d2030]' : 'border-[#2a2d3d] hover:border-[#4a4f69]'
                         }`}
                       >
@@ -493,11 +492,11 @@ const BookingEngine = () => {
                 </div>
               )}
 
-              <div className="flex justify-between pt-6">
+              <div className="flex flex-col-reverse sm:flex-row justify-between items-center gap-4 pt-6">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="bg-[#1a1d29] border border-[#2a2d3d] text-[#8c92ac] px-6 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold hover:border-[#d4af37]"
+                  className="w-full sm:w-auto bg-[#1a1d29] border border-[#2a2d3d] text-[#8c92ac] px-6 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold hover:border-[#d4af37] text-center"
                 >
                   Adjust Itinerary
                 </button>
@@ -512,7 +511,7 @@ const BookingEngine = () => {
                     setErrorMessage('');
                     setStep(3);
                   }}
-                  className={`px-8 py-4 rounded-xl text-xs uppercase tracking-wider font-bold shadow-lg transition-all ${
+                  className={`w-full sm:w-auto px-8 py-4 rounded-xl text-xs uppercase tracking-wider font-bold shadow-lg transition-all text-center ${
                     formData.selectedVehicle
                       ? 'bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black hover:brightness-110'
                       : 'bg-[#1a1d29] border border-[#2a2d3d] text-[#4a4f69] cursor-not-allowed'
@@ -528,10 +527,10 @@ const BookingEngine = () => {
           {step === 3 && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-6">
-                <div className="flex justify-between items-center">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                   <div>
-                    <h2 className="text-2xl font-serif text-[#f3e9dc]">Step 3: Account & Passenger Checkout</h2>
-                    <p className="text-sm text-[#8c92ac] mt-1">Input your communication channels. Chauffeur route logs and invoice receipts are routed here.</p>
+                    <h2 className="text-xl sm:text-2xl font-serif text-[#f3e9dc]">Step 3: Account & Passenger Checkout</h2>
+                    <p className="text-xs sm:text-sm text-[#8c92ac] mt-1">Input your communication channels. Chauffeur route logs and invoice receipts are routed here.</p>
                   </div>
                   <button
                     type="button"
@@ -619,18 +618,18 @@ const BookingEngine = () => {
                   ></textarea>
                 </div>
 
-                <div className="flex justify-between pt-4">
+                <div className="flex flex-col-reverse sm:flex-row justify-between items-center gap-4 pt-4">
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="bg-[#1a1d29] border border-[#2a2d3d] text-[#8c92ac] px-6 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold hover:border-[#d4af37]"
+                    className="w-full sm:w-auto bg-[#1a1d29] border border-[#2a2d3d] text-[#8c92ac] px-6 py-3 rounded-xl text-xs uppercase tracking-wider font-semibold hover:border-[#d4af37] text-center"
                   >
                     Fleet Catalog
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition-all disabled:opacity-50"
+                    className="w-full sm:w-auto bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition-all disabled:opacity-50 text-center"
                   >
                     {submitting ? 'Processing Request...' : 'Request Booking \u2192'}
                   </button>
@@ -638,10 +637,10 @@ const BookingEngine = () => {
               </div>
 
               {/* Safeguards Sidebar */}
-              <div className="space-y-4 pt-8 lg:pt-0">
+              <div className="space-y-4 pt-4 lg:pt-0">
                 <div className="bg-[#1a1d29] border border-[#2a2d3d] rounded-xl p-5 space-y-4">
                   <div className="flex gap-3">
-                    <span className="text-[#d4af37] text-xl">🛡️</span>
+                    <span className="text-[#d4af37] text-xl shrink-0">🛡️</span>
                     <div>
                       <h4 className="text-xs font-bold uppercase tracking-wider text-[#f3e9dc]">All-Inclusive Luxury</h4>
                       <p className="text-xs text-[#8c92ac] mt-1 leading-relaxed">Dynamic fuel charges, chauffeur gratuity, and local processing tolls are pre-configured into your service plan.</p>
@@ -649,7 +648,7 @@ const BookingEngine = () => {
                   </div>
                   <hr className="border-[#2a2d3d]" />
                   <div className="flex gap-3">
-                    <span className="text-[#d4af37] text-xl">🔒</span>
+                    <span className="text-[#d4af37] text-xl shrink-0">🔒</span>
                     <div>
                       <h4 className="text-xs font-bold uppercase tracking-wider text-[#f3e9dc]">Free Reservation Safeguards</h4>
                       <p className="text-xs text-[#8c92ac] mt-1 leading-relaxed">Cancel your arrangement up to 24 hours prior to departure for zero premium adjustments.</p>
@@ -666,8 +665,8 @@ const BookingEngine = () => {
               <div className="w-20 h-20 bg-[#d4af37]/10 border border-[#d4af37] text-[#d4af37] rounded-full flex items-center justify-center text-3xl mx-auto">
                 ✓
               </div>
-              <h2 className="text-3xl font-serif text-[#f3e9dc]">Arrangement Confirmed</h2>
-              <p className="text-sm text-[#8c92ac] max-w-md mx-auto">
+              <h2 className="text-2xl sm:text-3xl font-serif text-[#f3e9dc]">Arrangement Confirmed</h2>
+              <p className="text-sm text-[#8c92ac] max-w-md mx-auto px-4">
                 Your reservation request has been registered successfully. A dispatch confirmation email has been routed to your contact inbox.
               </p>
               <button
