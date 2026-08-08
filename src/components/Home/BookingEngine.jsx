@@ -61,7 +61,6 @@ const BookingEngine = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Fixed Intermediate Stop Handler
   const handleAddStop = () => {
     if (!newStop.trim()) return;
     setFormData((prev) => ({
@@ -107,8 +106,6 @@ const BookingEngine = () => {
           class: String(formData.selectedVehicle.class),
           capacity: String(formData.selectedVehicle.capacity),
           luggage: String(formData.selectedVehicle.luggage),
-          price: Number(formData.selectedVehicle.total || formData.selectedVehicle.price) || 0,
-          total: Number(formData.selectedVehicle.total || formData.selectedVehicle.price) || 0,
           image: String(formData.selectedVehicle.image || '')
         } : null,
 
@@ -132,7 +129,10 @@ const BookingEngine = () => {
         throw new Error(data.message || data.error || 'Failed to process reservation.');
       }
 
-      setSuccessMessage('Reservation request successfully received. ID: ' + (data.data?._id || data._id));
+      // Read bookingId directly from the server response mapping (newBooking.bookingId)
+      const referenceId = data.bookingId || data.data?.bookingId || data.id || 'N/A';
+
+      setSuccessMessage('Reservation request successfully received. ID: ' + referenceId);
       setStep(4);
     } catch (err) {
       console.error('Submission error:', err);
@@ -453,7 +453,6 @@ const BookingEngine = () => {
                     const vehicleClass = veh.class || veh.category;
                     const vehicleCapacity = veh.capacity || veh.specs?.passengers || '2';
                     const vehicleLuggage = veh.luggage || veh.specs?.luggage || '2';
-                    const vehiclePrice = veh.price || veh.total || '150';
 
                     return (
                       <div
@@ -466,8 +465,6 @@ const BookingEngine = () => {
                             class: vehicleClass,
                             capacity: String(vehicleCapacity),
                             luggage: String(vehicleLuggage),
-                            price: Number(vehiclePrice),
-                            total: Number(vehiclePrice),
                             image: imageUrl || ''
                           } 
                         })}
@@ -631,7 +628,7 @@ const BookingEngine = () => {
                     disabled={submitting}
                     className="w-full sm:w-auto bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition-all disabled:opacity-50 text-center"
                   >
-                    {submitting ? 'Processing Request...' : 'Request Booking \u2192'}
+                    {submitting ? 'Processing Request...' : 'Request Booking →'}
                   </button>
                 </div>
               </div>
@@ -673,6 +670,7 @@ const BookingEngine = () => {
                 type="button"
                 onClick={() => {
                   setStep(1);
+                  setSuccessMessage('');
                   setFormData({
                     tripType: 'hourly',
                     duration: '3 Hours (Minimum)',
