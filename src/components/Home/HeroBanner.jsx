@@ -45,7 +45,6 @@ export default function HeroBanner() {
           href="tel:+18334296111" 
           className="text-[#cda250] hover:text-[#e5ba69] text-base md:text-lg font-semibold tracking-widest mb-10 transition-colors duration-300"
         >
-          +1 (833) 429-6111
         </a>
 
         {/* Flat Gold Action Button */}

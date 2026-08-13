@@ -22,7 +22,6 @@ export default function ContactCTA() {
               Call Us
             </span>
             <span className="text-sm md:text-base font-semibold text-zinc-800 dark:text-stone-200 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors duration-300">
-              +1 (833) 429-6111
             </span>
           </a>
 

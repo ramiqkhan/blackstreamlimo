@@ -1,5 +1,6 @@
 import React from 'react';
 import { Mail, Phone, MapPin, ArrowRight } from 'lucide-react';
+import logoImg from '../../src/assets/logo.png';
 
 export default function Footer() {
   const handleSubscribe = (e) => {
@@ -15,30 +16,47 @@ export default function Footer() {
         
         {/* Brand Column */}
         <div className="flex flex-col gap-4">
-          <a href="#" className="text-xl font-sans font-semibold tracking-[0.25em] text-zinc-900 dark:text-white uppercase">
-            BLACK<span className="text-[#d4af37] font-light">STREAM</span>
+          <a href="#" className="flex items-center gap-3 text-xl font-sans font-semibold tracking-[0.25em] text-zinc-900 dark:text-white uppercase">
+            <img src={logoImg} alt="Blackstream Logo" className="h-8 w-auto object-contain" />
+            <span>BLACK<span className="text-[#d4af37] font-light">STREAM</span></span>
           </a>
           <p className="text-zinc-500 dark:text-zinc-400 font-light leading-relaxed pr-4">
             First-class ground transportation and professional chauffeur services tailored for corporate, private, and airport travel.
           </p>
-          {/* Custom SVG Social Icons */}
+          {/* Custom SVG Social Icons with Links */}
           <div className="flex gap-4 mt-2">
             {/* Instagram */}
-            <a href="#" className="p-2 border border-zinc-200 dark:border-zinc-900 hover:border-[#d4af37] dark:hover:border-[#d4af37] text-zinc-600 dark:text-zinc-400 hover:text-[#d4af37] transition-all rounded" aria-label="Instagram">
+            <a 
+              href="https://www.instagram.com/blackstreamlimo/" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="p-2 border border-zinc-200 dark:border-zinc-900 hover:border-[#d4af37] dark:hover:border-[#d4af37] text-zinc-600 dark:text-zinc-400 hover:text-[#d4af37] transition-all rounded" 
+              aria-label="Instagram"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
                 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
               </svg>
             </a>
-            {/* Facebook */}
-            <a href="#" className="p-2 border border-zinc-200 dark:border-zinc-900 hover:border-[#d4af37] dark:hover:border-[#d4af37] text-zinc-600 dark:text-zinc-400 hover:text-[#d4af37] transition-all rounded" aria-label="Facebook">
+            {/* Twitter / X */}
+            <a 
+              href="https://x.com/BlackStreamLimo" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="p-2 border border-zinc-200 dark:border-zinc-900 hover:border-[#d4af37] dark:hover:border-[#d4af37] text-zinc-600 dark:text-zinc-400 hover:text-[#d4af37] transition-all rounded" 
+              aria-label="Twitter"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>
               </svg>
             </a>
             {/* LinkedIn */}
-            <a href="#" className="p-2 border border-zinc-200 dark:border-zinc-900 hover:border-[#d4af37] dark:hover:border-[#d4af37] text-zinc-600 dark:text-zinc-400 hover:text-[#d4af37] transition-all rounded" aria-label="LinkedIn">
+            <a 
+              href="#" 
+              className="p-2 border border-zinc-200 dark:border-zinc-900 hover:border-[#d4af37] dark:hover:border-[#d4af37] text-zinc-600 dark:text-zinc-400 hover:text-[#d4af37] transition-all rounded" 
+              aria-label="LinkedIn"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
                 <rect width="4" height="12" x="2" y="9"/>
@@ -73,7 +91,7 @@ export default function Footer() {
             </li>
             <li className="flex items-center gap-3">
               <Mail size={14} className="text-[#d4af37] shrink-0" />
-              <a href="mailto:bookings@blackstreamlimo.com" className="hover:text-[#d4af37] transition-colors">blackstreamlimo@gmail.com</a>
+              <a href="mailto:blackstreamlimo@gmail.com" className="hover:text-[#d4af37] transition-colors">blackstreamlimo@gmail.com</a>
             </li>
             <li className="flex items-start gap-3">
               <MapPin size={14} className="text-[#d4af37] shrink-0 mt-0.5" />

@@ -22,15 +22,30 @@ export default function Home() {
         <Navbar/>
         <PromoBanner />
         <HeroBanner/>
+       {/* About Section */}
+      <div id="about">
         <AboutSection />
+      </div>
         <StatsStrip/>
-        <OccasionsSection/>
-        <FleetSection/>
-        <SprinterShowcase/>
-        <FleetShowcase/>
-        <AreasWeServe/>
-        <Testimonials/>
-        <WhyChooseUs/>
+{/* Occasions Section */}
+      <div id="occasions">
+        <OccasionsSection />
+      </div>
+     {/* Fleet Section */}
+      <div id="fleet">
+        <FleetSection />
+        <SprinterShowcase />
+        <FleetShowcase />
+      </div>
+{/* Areas Serviced Section */}
+      <div id="areas">
+        <AreasWeServe />
+      </div>
+{/* Reviews Section */}
+      <div id="reviews">
+        <Testimonials />
+      </div>
+              <WhyChooseUs/>
       {/* <BookingEngine /> */}
         <ContactCTA/>
     <Footer/>

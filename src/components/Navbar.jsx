@@ -39,8 +39,8 @@ export default function Navbar({ theme, toggleTheme }) {
     >
       <div className="max-w-7xl mx-auto px-6 py-4">
         
-        {/* 1. DESKTOP LAYOUT (3-Column Grid for Perfect Center Logo) */}
-        <div className="hidden md:grid grid-cols-3 items-center w-full">
+        {/* 1. LARGE DESKTOP LAYOUT (3-Column Grid visible only on xl screens and up: 1280px+) */}
+        <div className="hidden xl:grid grid-cols-3 items-center w-full">
           
           {/* Left Column: Navigation Links */}
           <nav className="flex items-center gap-6 lg:gap-8 text-[11px] font-semibold tracking-[0.2em] uppercase text-zinc-800 dark:text-zinc-300">
@@ -64,7 +64,7 @@ export default function Navbar({ theme, toggleTheme }) {
               <img 
                 src={logoImg} 
                 alt="Blackstream Logo" 
-                className="w-20 h-20 rounded-sm object-cover" // Keeps the logo neat and aligned
+                className="w-20 h-20 rounded-sm object-cover" 
               />
               <span>
                 BLACK<span className="text-[#cda250] font-light">STREAM</span>
@@ -109,10 +109,10 @@ export default function Navbar({ theme, toggleTheme }) {
 
         </div>
 
-        {/* 2. MOBILE LAYOUT (Centering optimized for small screens) */}
-        <div className="flex md:hidden justify-between items-center w-full">
+        {/* 2. LAPTOP, TABLET & MOBILE LAYOUT (Active below 1280px / xl screen sizes) */}
+        <div className="flex xl:hidden justify-between items-center w-full">
           
-          {/* Mobile Left: Menu Toggle */}
+          {/* Left: Menu Toggle */}
           <button 
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
             className="text-zinc-900 dark:text-white p-1"
@@ -121,7 +121,7 @@ export default function Navbar({ theme, toggleTheme }) {
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
 
-          {/* Mobile Center: Logo */}
+          {/* Center: Logo */}
           <a 
             href="#" 
             className="flex items-center gap-2 text-lg font-sans font-semibold tracking-[0.2em] text-zinc-900 dark:text-white"
@@ -129,14 +129,14 @@ export default function Navbar({ theme, toggleTheme }) {
             <img 
               src={logoImg} 
               alt="Blackstream Logo" 
-              className="w-6 h-6 rounded-sm object-cover"
+              className="w-12 h-12 rounded-sm object-cover"
             />
             <span>
               BLACK<span className="text-[#cda250] font-light">STREAM</span>
             </span>
           </a>
 
-          {/* Mobile Right: Theme Toggle */}
+          {/* Right: Theme Toggle */}
           <button 
             onClick={toggleTheme}
             className="p-2 border border-zinc-200 dark:border-zinc-900 rounded cursor-pointer"
@@ -153,9 +153,9 @@ export default function Navbar({ theme, toggleTheme }) {
 
       </div>
 
-      {/* 3. MOBILE DROPDOWN MENU */}
+      {/* 3. DROPDOWN MENU FOR LAPTOPS, TABLETS & MOBILE */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-stone-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 px-6 py-6 flex flex-col gap-4 text-xs font-bold tracking-widest uppercase transition-all">
+        <div className="xl:hidden bg-stone-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 px-6 py-6 flex flex-col gap-4 text-xs font-bold tracking-widest uppercase transition-all shadow-xl">
           {navLinks.map((link) => (
             <a 
               key={link.label}
