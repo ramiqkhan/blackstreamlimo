@@ -11,28 +11,28 @@ const BookingEngine = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
-  const [formData, setFormData] = useState({
-    tripType: 'hourly',
-    duration: '3 Hours (Minimum)',
-    orderType: 'Corporate Travel',
-    pickupDateTime: '',
-    pickupType: 'address',
-    pickupAddress: '',
-    airline: '',
-    flightNumber: '',
-    dropoffType: 'address',
-    dropoffAddress: '',
-    stops: [],
-    passengerCount: 2,
-    selectedVehicle: null,
-    firstName: '',
-    lastName: '',
-    email: '',
-    optionalEmail: '',
-    phone: '',
-    specialInstructions: '',
-  });
-
+const [formData, setFormData] = useState({
+  tripType: 'hourly',
+  duration: '3 Hours (Minimum)',
+  orderType: 'Corporate Travel',
+  pickupDate: '',
+  pickupTime: '',
+  pickupType: 'address',
+  pickupAddress: '',
+  airline: '',
+  flightNumber: '',
+  dropoffType: 'address',
+  dropoffAddress: '',
+  stops: [],
+  passengerCount: 2,
+  selectedVehicle: null,
+  firstName: '',
+  lastName: '',
+  email: '',
+  optionalEmail: '',
+  phone: '',
+  specialInstructions: '',
+});
   const [newStop, setNewStop] = useState('');
 
   useEffect(() => {
@@ -77,70 +77,111 @@ const BookingEngine = () => {
     }));
   };
 
-  const handleSubmitBooking = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setErrorMessage('');
-    setSuccessMessage('');
+ const handleSubmitBooking = async (e) => {
+  e.preventDefault();
 
-    try {
-      const formattedDate = formData.pickupDateTime ? new Date(formData.pickupDateTime) : null;
+  setSubmitting(true);
+  setErrorMessage('');
+  setSuccessMessage('');
 
-      const payload = {
-        tripType: formData.tripType,
-        duration: formData.duration,
-        orderType: formData.orderType,
-        pickupDateTime: formattedDate && !isNaN(formattedDate) ? formattedDate.toISOString() : formData.pickupDateTime,
-        pickupType: formData.pickupType,
-        pickupAddress: formData.pickupAddress,
-        airline: formData.airline || '',
-        flightNumber: formData.flightNumber || '',
-        dropoffType: formData.dropoffType,
-        dropoffAddress: formData.dropoffAddress || '',
-        stops: formData.stops,
-        passengerCount: Number(formData.passengerCount),
-        
-        selectedVehicle: formData.selectedVehicle ? {
-          id: String(formData.selectedVehicle.id),
-          name: String(formData.selectedVehicle.name),
-          class: String(formData.selectedVehicle.class),
-          capacity: String(formData.selectedVehicle.capacity),
-          luggage: String(formData.selectedVehicle.luggage),
-          image: String(formData.selectedVehicle.image || '')
-        } : null,
+  try {
+    const combinedPickupDateTime =
+      formData.pickupDate && formData.pickupTime
+        ? `${formData.pickupDate}T${formData.pickupTime}`
+        : '';
 
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
-        optionalEmail: formData.optionalEmail || '',
-        phone: formData.phone,
-        specialInstructions: formData.specialInstructions || '',
-      };
+    const formattedDate = combinedPickupDateTime
+      ? new Date(combinedPickupDateTime)
+      : null;
 
-      const response = await fetch(`${API_BASE_URL}/api/bookings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+    const payload = {
+      tripType: formData.tripType,
+      duration: formData.duration,
+      orderType: formData.orderType,
 
-      const data = await response.json();
+      pickupDateTime:
+        formattedDate && !isNaN(formattedDate.getTime())
+          ? formattedDate.toISOString()
+          : combinedPickupDateTime,
 
-      if (!response.ok) {
-        throw new Error(data.message || data.error || 'Failed to process reservation.');
-      }
+      pickupType: formData.pickupType,
+      pickupAddress: formData.pickupAddress,
 
-      // Read bookingId directly from the server response mapping (newBooking.bookingId)
-      const referenceId = data.bookingId || data.data?.bookingId || data.id || 'N/A';
+      airline: formData.airline || '',
+      flightNumber: formData.flightNumber || '',
 
-      setSuccessMessage('Reservation request successfully received. ID: ' + referenceId);
-      setStep(4);
-    } catch (err) {
-      console.error('Submission error:', err);
-      setErrorMessage(err.message || 'Something went wrong during submission.');
-    } finally {
-      setSubmitting(false);
+      dropoffType: formData.dropoffType,
+      dropoffAddress: formData.dropoffAddress || '',
+
+      stops: formData.stops,
+
+      passengerCount: Number(formData.passengerCount),
+
+      selectedVehicle: formData.selectedVehicle
+        ? {
+            id: String(formData.selectedVehicle.id),
+            name: String(formData.selectedVehicle.name),
+            class: String(formData.selectedVehicle.class),
+            capacity: String(formData.selectedVehicle.capacity),
+            luggage: String(formData.selectedVehicle.luggage),
+            image: String(formData.selectedVehicle.image || ''),
+          }
+        : null,
+
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+
+      email: formData.email,
+      optionalEmail: formData.optionalEmail || '',
+
+      phone: formData.phone,
+
+      specialInstructions: formData.specialInstructions || '',
+    };
+
+    console.log('BOOKING PAYLOAD:', payload);
+
+    const response = await fetch(`${API_BASE_URL}/api/bookings`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message ||
+        data.error ||
+        'Failed to process reservation.'
+      );
     }
-  };
+
+    const referenceId =
+      data.bookingId ||
+      data.data?.bookingId ||
+      data.id ||
+      'N/A';
+
+    setSuccessMessage(
+      'Reservation request successfully received. ID: ' + referenceId
+    );
+
+    setStep(4);
+
+  } catch (err) {
+    console.error('Submission error:', err);
+
+    setErrorMessage(
+      err.message ||
+      'Something went wrong during submission.'
+    );
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-[#0b0c10] text-[#c5a880] font-sans px-4 py-6 sm:px-6 lg:px-8 flex flex-col items-center">
@@ -190,7 +231,7 @@ const BookingEngine = () => {
 
               {/* Trip Type Selector */}
               <div>
-                <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Trip Type *</label>
+                <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">Trip Type *</label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
                     { id: 'hourly', label: 'Hourly Service' },
@@ -217,7 +258,7 @@ const BookingEngine = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {formData.tripType === 'hourly' && (
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Duration Required *</label>
+                    <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">Duration Required *</label>
                     <select
                       name="duration"
                       value={formData.duration}
@@ -233,7 +274,7 @@ const BookingEngine = () => {
                   </div>
                 )}
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Order Type *</label>
+                  <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">Order Type *</label>
                   <select
                     name="orderType"
                     value={formData.orderType}
@@ -249,22 +290,40 @@ const BookingEngine = () => {
               </div>
 
               {/* Date & Time */}
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Pick-up Date & Time *</label>
-                <input
-                  type="datetime-local"
-                  name="pickupDateTime"
-                  value={formData.pickupDateTime}
-                  onChange={handleChange}
-                  className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
-                  required
-                />
-              </div>
+          <div>
+  <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">
+    Pick-up Date *
+  </label>
+
+  <input
+    type="date"
+    name="pickupDate"
+    value={formData.pickupDate}
+    onChange={handleChange}
+    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+    required
+  />
+</div>
+
+<div>
+  <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">
+    Pick-up Time *
+  </label>
+
+  <input
+    type="time"
+    name="pickupTime"
+    value={formData.pickupTime}
+    onChange={handleChange}
+    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
+    required
+  />
+</div>
 
               {/* Pickup Location & Type */}
               <div>
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
-                  <label className="text-xs uppercase tracking-wider text-[#8c92ac] font-semibold">Pick-up Location *</label>
+                  <label className="text-xs uppercase tracking-wider text-[#f3e9dc] font-bold">Pick-up Location *</label>
                   <div className="flex bg-[#1a1d29] rounded-md p-0.5 border border-[#2a2d3d]">
                     {['address', 'airport'].map((type) => (
                       <button
@@ -314,7 +373,7 @@ const BookingEngine = () => {
               {/* Dropoff Location & Type */}
               <div>
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
-                  <label className="text-xs uppercase tracking-wider text-[#8c92ac] font-semibold">Drop-off Location</label>
+                  <label className="text-xs uppercase tracking-wider text-[#f3e9dc] font-bold">Drop-off Location</label>
                   <div className="flex bg-[#1a1d29] rounded-md p-0.5 border border-[#2a2d3d]">
                     {['address', 'airport'].map((type) => (
                       <button
@@ -322,7 +381,7 @@ const BookingEngine = () => {
                         type="button"
                         onClick={() => setFormData({ ...formData, dropoffType: type })}
                         className={`px-3 py-1 rounded text-[10px] uppercase font-bold tracking-wider ${
-                          formData.dropoffType === type ? 'bg-[#d4af37] text-black' : 'text-[#8c92ac]'
+                          formData.dropoffType === type ? 'bg-[#d4af37] text-black' : 'text-[#f3e9dc]'
                         }`}
                       >
                         {type}
@@ -342,7 +401,7 @@ const BookingEngine = () => {
 
               {/* Intermediate Stops */}
               <div>
-                <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Intermediate Stops</label>
+                <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">Intermediate Stops</label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
@@ -380,7 +439,7 @@ const BookingEngine = () => {
               {/* Passenger Count */}
               <div className="flex justify-between items-center bg-[#1a1d29] border border-[#2a2d3d] p-4 rounded-lg">
                 <div>
-                  <span className="text-xs uppercase tracking-wider text-[#8c92ac] font-semibold block">Passenger Count *</span>
+                  <span className="text-xs uppercase tracking-wider text-[#f3e9dc] font-bold block">Passenger Count *</span>
                   <span className="text-[11px] text-[#5a5f78]">Select total passengers traveling</span>
                 </div>
                 <div className="flex items-center gap-4">
@@ -406,14 +465,19 @@ const BookingEngine = () => {
               <div className="flex justify-end pt-4">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (!formData.pickupDateTime || !formData.pickupAddress) {
-                      setErrorMessage('Please fill in all required itinerary fields.');
-                      return;
-                    }
-                    setErrorMessage('');
-                    setStep(2);
-                  }}
+                onClick={() => {
+  if (
+    !formData.pickupDate ||
+    !formData.pickupTime ||
+    !formData.pickupAddress
+  ) {
+    setErrorMessage('Please fill in all required itinerary fields.');
+    return;
+  }
+
+  setErrorMessage('');
+  setStep(2);
+}}
                   className="w-full sm:w-auto bg-gradient-to-r from-[#d4af37] to-[#aa8c2c] text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-xl shadow-lg hover:brightness-110 transition-all text-center"
                 >
                   Select Vehicle &rarr;
@@ -540,7 +604,7 @@ const BookingEngine = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">First Name *</label>
+                    <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">First Name *</label>
                     <input
                       type="text"
                       name="firstName"
@@ -552,7 +616,7 @@ const BookingEngine = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Last Name *</label>
+                    <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">Last Name *</label>
                     <input
                       type="text"
                       name="lastName"
@@ -566,7 +630,7 @@ const BookingEngine = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Primary Email *</label>
+                  <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">Primary Email *</label>
                   <input
                     type="email"
                     name="email"
@@ -579,7 +643,7 @@ const BookingEngine = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Alternative / Assistant Email</label>
+                  <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">Alternative / Assistant Email</label>
                   <input
                     type="email"
                     name="optionalEmail"
@@ -591,7 +655,7 @@ const BookingEngine = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Phone Number *</label>
+                  <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">Phone Number *</label>
                   <input
                     type="tel"
                     name="phone"
@@ -604,7 +668,7 @@ const BookingEngine = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#8c92ac] mb-2 font-semibold">Special Ride Instructions</label>
+                  <label className="block text-xs uppercase tracking-wider text-[#f3e9dc] mb-2 font-bold">Special Ride Instructions</label>
                   <textarea
                     name="specialInstructions"
                     rows="3"
@@ -675,7 +739,8 @@ const BookingEngine = () => {
                     tripType: 'hourly',
                     duration: '3 Hours (Minimum)',
                     orderType: 'Corporate Travel',
-                    pickupDateTime: '',
+pickupDate: '',
+pickupTime: '',
                     pickupType: 'address',
                     pickupAddress: '',
                     airline: '',
