@@ -87,7 +87,7 @@ export default function Footer() {
           <ul className="space-y-3 font-light text-zinc-600 dark:text-zinc-400">
             <li className="flex items-center gap-3">
               <Phone size={14} className="text-[#d4af37] shrink-0" />
-              <a href="tel:+18005550199" className="hover:text-[#d4af37] transition-colors">+1 (800) 555-0199</a>
+              <a href="tel:+18005550199" className="hover:text-[#d4af37] transition-colors"></a>
             </li>
             <li className="flex items-center gap-3">
               <Mail size={14} className="text-[#d4af37] shrink-0" />
@@ -95,7 +95,7 @@ export default function Footer() {
             </li>
             <li className="flex items-start gap-3">
               <MapPin size={14} className="text-[#d4af37] shrink-0 mt-0.5" />
-              <span>725 5th Ave, New York, NY 10022</span>
+              <span>Chicago, IL</span>
             </li>
           </ul>
         </div>

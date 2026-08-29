@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-
+import React, { useState, useEffect, useRef } from 'react';
 // Define your backend API base URL
 const API_BASE_URL = 'https://blackstreamlimo-backend.vercel.app';
 
@@ -34,6 +33,15 @@ const [formData, setFormData] = useState({
   specialInstructions: '',
 });
   const [newStop, setNewStop] = useState('');
+const [pickupSuggestions, setPickupSuggestions] = useState([]);
+const [dropoffSuggestions, setDropoffSuggestions] = useState([]);
+const [stopSuggestions, setStopSuggestions] = useState([]);
+
+const [activeAddressField, setActiveAddressField] = useState(null);
+
+const pickupRef = useRef(null);
+const dropoffRef = useRef(null);
+const stopRef = useRef(null);
 
   useEffect(() => {
     const fetchVehicles = async () => {
@@ -60,7 +68,42 @@ const [formData, setFormData] = useState({
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
+const searchAddresses = async (query, setSuggestions) => {
+  if (!query || query.trim().length < 3) {
+    setSuggestions([]);
+    return;
+  }
 
+  try {
+    const response = await fetch(
+      `https://photon.komoot.io/api/?q=${encodeURIComponent(
+        query
+      )}&limit=5&countrycode=US`
+    );
+
+    if (!response.ok) {
+      throw new Error('Address search failed');
+    }
+
+    const data = await response.json();
+
+    setSuggestions(data.features || []);
+  } catch (error) {
+    console.error('Address autocomplete error:', error);
+    setSuggestions([]);
+  }
+};
+const formatAddress = (properties) => {
+  const parts = [
+    properties.housenumber,
+    properties.street,
+    properties.city,
+    properties.state,
+    properties.postcode,
+  ].filter(Boolean);
+
+  return parts.join(', ');
+};
   const handleAddStop = () => {
     if (!newStop.trim()) return;
     setFormData((prev) => ({
@@ -296,13 +339,18 @@ const [formData, setFormData] = useState({
   </label>
 
   <input
-    type="date"
-    name="pickupDate"
-    value={formData.pickupDate}
-    onChange={handleChange}
-    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
-    required
-  />
+  type="date"
+  name="pickupDate"
+  value={formData.pickupDate}
+  onChange={handleChange}
+  onClick={(e) => {
+    if (e.target.showPicker) {
+      e.target.showPicker();
+    }
+  }}
+  className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none cursor-pointer"
+  required
+/>
 </div>
 
 <div>
@@ -311,13 +359,18 @@ const [formData, setFormData] = useState({
   </label>
 
   <input
-    type="time"
-    name="pickupTime"
-    value={formData.pickupTime}
-    onChange={handleChange}
-    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none"
-    required
-  />
+  type="time"
+  name="pickupTime"
+  value={formData.pickupTime}
+  onChange={handleChange}
+  onClick={(e) => {
+    if (e.target.showPicker) {
+      e.target.showPicker();
+    }
+  }}
+  className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none cursor-pointer"
+  required
+/>
 </div>
 
               {/* Pickup Location & Type */}
@@ -339,15 +392,76 @@ const [formData, setFormData] = useState({
                     ))}
                   </div>
                 </div>
-                <input
-                  type="text"
-                  name="pickupAddress"
-                  placeholder="Enter Pick-Up Location"
-                  value={formData.pickupAddress}
-                  onChange={handleChange}
-                  className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none placeholder-[#4a4f69]"
-                  required
-                />
+            <div className="relative" ref={pickupRef}>
+  <input
+    type="text"
+    name="pickupAddress"
+    placeholder="Enter Pick-Up Location"
+    value={formData.pickupAddress}
+    onChange={(e) => {
+      handleChange(e);
+      setActiveAddressField('pickup');
+
+      searchAddresses(
+        e.target.value,
+        setPickupSuggestions
+      );
+    }}
+    onFocus={() => {
+      setActiveAddressField('pickup');
+
+      if (formData.pickupAddress.trim().length >= 3) {
+        searchAddresses(
+          formData.pickupAddress,
+          setPickupSuggestions
+        );
+      }
+    }}
+    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none placeholder-[#4a4f69]"
+    required
+  />
+
+  {activeAddressField === 'pickup' &&
+    pickupSuggestions.length > 0 && (
+      <div className="absolute z-50 left-0 right-0 mt-2 bg-[#1a1d29] border border-[#2a2d3d] rounded-lg shadow-2xl overflow-hidden">
+
+        {pickupSuggestions.map((suggestion, index) => {
+          const properties = suggestion.properties;
+
+          return (
+            <button
+              key={`${properties.osm_id}-${index}`}
+              type="button"
+              onClick={() => {
+                const selectedAddress =
+                  formatAddress(properties);
+
+                setFormData((prev) => ({
+                  ...prev,
+                  pickupAddress: selectedAddress,
+                }));
+
+                setPickupSuggestions([]);
+                setActiveAddressField(null);
+              }}
+              className="w-full text-left px-4 py-3 hover:bg-[#242735] border-b border-[#2a2d3d] last:border-b-0 transition-colors"
+            >
+              <div className="text-sm text-[#f3e9dc]">
+                {formatAddress(properties)}
+              </div>
+
+              {properties.name && (
+                <div className="text-xs text-[#8c92ac] mt-1">
+                  {properties.name}
+                </div>
+              )}
+            </button>
+          );
+        })}
+
+      </div>
+    )}
+</div>
                 {formData.pickupType === 'airport' && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                     <input
@@ -389,14 +503,75 @@ const [formData, setFormData] = useState({
                     ))}
                   </div>
                 </div>
-                <input
-                  type="text"
-                  name="dropoffAddress"
-                  placeholder="Enter Destination Location (Optional for Hourly)"
-                  value={formData.dropoffAddress}
-                  onChange={handleChange}
-                  className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none placeholder-[#4a4f69]"
-                />
+             <div className="relative" ref={dropoffRef}>
+  <input
+    type="text"
+    name="dropoffAddress"
+    placeholder="Enter Destination Location (Optional for Hourly)"
+    value={formData.dropoffAddress}
+    onChange={(e) => {
+      handleChange(e);
+      setActiveAddressField('dropoff');
+
+      searchAddresses(
+        e.target.value,
+        setDropoffSuggestions
+      );
+    }}
+    onFocus={() => {
+      setActiveAddressField('dropoff');
+
+      if (formData.dropoffAddress.trim().length >= 3) {
+        searchAddresses(
+          formData.dropoffAddress,
+          setDropoffSuggestions
+        );
+      }
+    }}
+    className="w-full bg-[#1a1d29] border border-[#2a2d3d] rounded-lg p-3 text-[#f3e9dc] text-sm focus:border-[#d4af37] outline-none placeholder-[#4a4f69]"
+  />
+
+  {activeAddressField === 'dropoff' &&
+    dropoffSuggestions.length > 0 && (
+      <div className="absolute z-50 left-0 right-0 mt-2 bg-[#1a1d29] border border-[#2a2d3d] rounded-lg shadow-2xl overflow-hidden">
+
+        {dropoffSuggestions.map((suggestion, index) => {
+          const properties = suggestion.properties;
+
+          return (
+            <button
+              key={`${properties.osm_id}-${index}`}
+              type="button"
+              onClick={() => {
+                const selectedAddress =
+                  formatAddress(properties);
+
+                setFormData((prev) => ({
+                  ...prev,
+                  dropoffAddress: selectedAddress,
+                }));
+
+                setDropoffSuggestions([]);
+                setActiveAddressField(null);
+              }}
+              className="w-full text-left px-4 py-3 hover:bg-[#242735] border-b border-[#2a2d3d] last:border-b-0 transition-colors"
+            >
+              <div className="text-sm text-[#f3e9dc]">
+                {formatAddress(properties)}
+              </div>
+
+              {properties.name && (
+                <div className="text-xs text-[#8c92ac] mt-1">
+                  {properties.name}
+                </div>
+              )}
+            </button>
+          );
+        })}
+
+      </div>
+    )}
+</div>
               </div>
 
               {/* Intermediate Stops */}
