@@ -31,3 +31,21 @@
 .animate-float {
   animation: float 3s ease-in-out infinite;
 }
+/* Change main Moovs buttons background and text color */
+[class*="moovs"],
+.moovs-btn,
+button[class*="moovs"] {
+  background-color: #D4AF37 !important; /* Premium Gold Accent */
+  color: #000000 !important; /* Dark Text */
+  border-color: #D4AF37 !important;
+  font-weight: 600 !important;
+}
+
+/* Hover state for Moovs buttons */
+[class*="moovs"]:hover,
+.moovs-btn:hover,
+button[class*="moovs"]:hover {
+  background-color: #B8962E !important; /* Slightly darker gold on hover */
+  border-color: #B8962E !important;
+  cursor: pointer;
+}

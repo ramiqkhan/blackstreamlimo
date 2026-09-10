@@ -189,7 +189,7 @@ export default function FleetShowcase() {
               state={{ selectedVehicle: currentVehicle }}
               className="w-full md:w-auto px-10 py-4 bg-[#cda250] hover:bg-[#b88f40] text-white dark:text-neutral-950 text-xs font-bold uppercase tracking-[0.25em] rounded shadow-lg shadow-[#cda250]/10 hover:shadow-xl transition-all duration-300 ease-out flex items-center justify-center space-x-3 self-start text-center cursor-pointer"
             >
-              <span>Book {currentVehicle.category}</span>
+              <span>RESERVE NOW </span>
               <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>

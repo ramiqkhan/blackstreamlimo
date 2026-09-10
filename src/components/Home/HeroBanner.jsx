@@ -52,7 +52,7 @@ export default function HeroBanner() {
           href="/book" 
           className="px-10 py-4 bg-[#cda250] hover:bg-[#b88e3d] text-zinc-950 font-bold tracking-[0.2em] text-xs md:text-sm uppercase transition-colors duration-300 rounded-sm shadow-lg shadow-black/30"
         >
-          Book Your Ride
+        RESERVE NOW
         </a>
 
       </div>

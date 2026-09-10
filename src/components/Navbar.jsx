@@ -171,7 +171,7 @@ export default function Navbar({ theme, toggleTheme }) {
             onClick={() => setMobileMenuOpen(false)}
             className="mt-2 text-center py-3.5 bg-[#cda250] text-white dark:text-neutral-950 text-xs font-semibold uppercase tracking-widest rounded-sm"
           >
-            Book Limo
+            RESERVE NOW
           </a>
         </div>
       )}

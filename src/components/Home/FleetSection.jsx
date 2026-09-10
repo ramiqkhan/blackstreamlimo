@@ -190,7 +190,7 @@ export default function FleetSection() {
                   to="/book" 
                   className="w-full flex items-center justify-center space-x-2 border border-[#cda250]/40 text-[#cda250] hover:bg-[#cda250] hover:text-neutral-950 group-hover/card:bg-[#cda250] group-hover/card:text-white dark:group-hover/card:text-neutral-950 py-3.5 rounded text-xs font-semibold uppercase tracking-[0.25em] transition-all duration-300 ease-out text-center"
                 >
-                  <span>Book Ride</span>
+                  <span>RESERVE NOW </span>
                   <svg className="w-4 h-4 transform group-hover/card:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                   </svg>
