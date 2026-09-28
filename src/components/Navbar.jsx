@@ -1,180 +1,199 @@
 import React, { useState, useEffect } from 'react';
-import { Sun, Moon, Menu, X } from 'lucide-react';
-// Replace this path with the actual location of your logo JPG
-import logoImg from '../../src/assets/logo.png'
+import { Menu, X, Phone, Mail, Clock, ArrowRight } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import logoImg from '../../src/assets/logo.png';
 
-export default function Navbar({ theme, toggleTheme }) {
+const PHONE_DISPLAY = '+1 (331) 255-8135';
+const PHONE_HREF = 'tel:+13312558135';
+const EMAIL = 'info@blackstreamlimo.com';
+
+const navLinks = [
+  { label: 'About', href: '/#about' },
+  { label: 'Occasions', href: '/#occasions' },
+  { label: 'Our Fleet', href: '/fleet' },
+  { label: 'Areas Served', href: '/#areas' },
+  { label: 'Reviews', href: '/#reviews' },
+];
+
+// Page routes use the router (no reload); section anchors stay plain links so the browser scrolls to them
+function NavItem({ href, children, ...props }) {
+  return href.includes('#')
+    ? <a href={href} {...props}>{children}</a>
+    : <Link to={href} {...props}>{children}</Link>;
+}
+
+export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { pathname } = useLocation();
 
-  // Track the scroll state
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 10) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { label: 'About', href: '#about' },
-    { label: 'Occasions', href: '#occasions' },
-    { label: 'Our Fleet', href: '#fleet' },
-    { label: 'Areas Serviced', href: '#areas' },
-    { label: 'Reviews', href: '#reviews' },
-  ];
+  // Close the mobile menu on route change and lock page scroll while it is open
+  useEffect(() => setMobileMenuOpen(false), [pathname]);
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileMenuOpen]);
+
+  const isActive = (href) => !href.includes('#') && pathname === href;
 
   return (
-    <header 
-      className={`sticky top-0 z-50 transition-all duration-300 border-b ${
-        isScrolled 
-          ? 'bg-stone-50/75 dark:bg-zinc-950/70 backdrop-blur-md border-zinc-200/50 dark:border-zinc-900/50 shadow-sm' 
-          : 'bg-stone-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-900'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 py-4">
-        
-        {/* 1. LARGE DESKTOP LAYOUT (3-Column Grid visible only on xl screens and up: 1280px+) */}
-        <div className="hidden xl:grid grid-cols-3 items-center w-full">
-          
-          {/* Left Column: Navigation Links */}
-          <nav className="flex items-center gap-6 lg:gap-8 text-[11px] font-semibold tracking-[0.2em] uppercase text-zinc-800 dark:text-zinc-300">
-            {navLinks.slice(0, 4).map((link) => (
-              <a 
-                key={link.label} 
-                href={link.href} 
-                className="hover:text-[#cda250] transition-colors duration-200 whitespace-nowrap"
+    <header className="sticky top-0 z-50">
+      {/* Top utility bar */}
+      <div
+        className={`hidden md:block bg-black border-b border-white/5 text-[11px] tracking-[0.15em] text-zinc-400 transition-all duration-300 overflow-hidden ${
+          isScrolled ? 'max-h-0 opacity-0' : 'max-h-12 opacity-100'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-6 h-10 flex items-center justify-between">
+          <span className="flex items-center gap-2 uppercase">
+            <Clock size={12} className="text-[#cda250]" />
+            24/7 Chauffeured Service · Chicago &amp; Suburbs
+          </span>
+          <div className="flex items-center gap-6">
+            <a href={`mailto:${EMAIL}`} className="flex items-center gap-2 hover:text-[#cda250] transition-colors">
+              <Mail size={12} className="text-[#cda250]" />
+              {EMAIL}
+            </a>
+            <a href={PHONE_HREF} className="flex items-center gap-2 hover:text-[#cda250] transition-colors">
+              <Phone size={12} className="text-[#cda250]" />
+              {PHONE_DISPLAY}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Main bar */}
+      <div
+        className={`border-b transition-all duration-300 ${
+          isScrolled
+            ? 'bg-zinc-950/85 backdrop-blur-md border-[#cda250]/15 shadow-lg shadow-black/40'
+            : 'bg-zinc-950 border-white/5'
+        }`}
+      >
+        <div
+          className={`max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-6 transition-all duration-300 ${
+            isScrolled ? 'h-16' : 'h-20'
+          }`}
+        >
+          {/* Brand */}
+          <Link to="/" className="flex items-center gap-3 shrink-0 group" aria-label="Blackstream Limo home">
+            <img
+              src={logoImg}
+              alt=""
+              className={`rounded-sm object-cover transition-all duration-300 ${isScrolled ? 'w-10 h-10' : 'w-12 h-12'}`}
+            />
+            <span className="flex flex-col leading-none">
+              <span className="font-sans text-lg sm:text-xl font-semibold tracking-[0.25em] text-white">
+                BLACK<span className="text-[#cda250] font-light">STREAM</span>
+              </span>
+              <span className="mt-1.5 text-[9px] uppercase tracking-[0.45em] text-zinc-500 group-hover:text-zinc-400 transition-colors">
+                Limousine Service
+              </span>
+            </span>
+          </Link>
+
+          {/* Desktop links */}
+          <nav className="hidden lg:flex items-center gap-8" aria-label="Primary">
+            {navLinks.map((link) => (
+              <NavItem
+                key={link.label}
+                href={link.href}
+                className={`relative py-2 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors duration-200 whitespace-nowrap
+                  after:absolute after:left-0 after:-bottom-0.5 after:h-px after:bg-[#cda250] after:transition-all after:duration-300
+                  ${isActive(link.href)
+                    ? 'text-[#cda250] after:w-full'
+                    : 'text-zinc-300 hover:text-white after:w-0 hover:after:w-full'}`}
               >
                 {link.label}
-              </a>
+              </NavItem>
             ))}
           </nav>
 
-          {/* Center Column: Perfectly Centered Brand Logo */}
-          <div className="flex justify-center">
-            <a 
-              href="#" 
-              className="flex items-center gap-3 text-xl lg:text-2xl font-sans font-semibold tracking-[0.25em] text-zinc-900 dark:text-white hover:opacity-90 transition-opacity whitespace-nowrap"
+          {/* Desktop actions */}
+          <div className="hidden lg:flex items-center gap-5 shrink-0">
+            <a
+              href={PHONE_HREF}
+              className="xl:hidden p-2.5 border border-white/10 rounded-sm text-[#cda250] hover:border-[#cda250]/60 transition-colors"
+              aria-label={`Call ${PHONE_DISPLAY}`}
             >
-              <img 
-                src={logoImg} 
-                alt="Blackstream Logo" 
-                className="w-20 h-20 rounded-sm object-cover" 
-              />
-              <span>
-                BLACK<span className="text-[#cda250] font-light">STREAM</span>
-              </span>
+              <Phone size={15} />
             </a>
+            <Link
+              to="/book"
+              className="group/cta inline-flex items-center gap-2 px-6 py-3 bg-[#cda250] text-zinc-950 text-[11px] font-bold uppercase tracking-[0.2em] rounded-sm hover:bg-[#d9b366] transition-colors shadow-lg shadow-[#cda250]/10"
+            >
+              Book Now
+              <ArrowRight size={14} className="transition-transform group-hover/cta:translate-x-0.5" />
+            </Link>
           </div>
 
-          {/* Right Column: Theme & Actions */}
-          <div className="flex items-center justify-end gap-4">
-            {/* Secondary navigation links */}
-            <nav className="flex items-center gap-6 text-[11px] font-semibold tracking-[0.2em] uppercase text-zinc-800 dark:text-zinc-300 mr-2">
-              {navLinks.slice(4).map((link) => (
-                <a 
-                  key={link.label} 
-                  href={link.href} 
-                  className="hover:text-[#cda250] transition-colors duration-200 whitespace-nowrap"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-
-            <button 
-              onClick={toggleTheme}
-              className="p-2 border border-zinc-200 dark:border-zinc-900 hover:border-[#cda250] dark:hover:border-[#cda250] transition-all rounded cursor-pointer"
-              aria-label="Toggle Theme"
+          {/* Mobile actions */}
+          <div className="flex lg:hidden items-center gap-2">
+            <a
+              href={PHONE_HREF}
+              className="p-2.5 text-[#cda250]"
+              aria-label={`Call ${PHONE_DISPLAY}`}
             >
-              {theme === 'dark' ? (
-                <Sun size={15} className="text-[#cda250]" />
-              ) : (
-                <Moon size={15} className="text-[#cda250]" />
-              )}
+              <Phone size={18} />
+            </a>
+            <button
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="p-2.5 text-white"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
-            
-            <a 
-              href="/book" 
-              className="px-5 py-2.5 border border-[#cda250] hover:bg-[#cda250] hover:text-black dark:hover:text-neutral-950 text-[11px] uppercase tracking-widest text-[#cda250] transition-all duration-300 font-semibold rounded-sm"
-            >
-              Book Limo
-            </a>
           </div>
-
         </div>
-
-        {/* 2. LAPTOP, TABLET & MOBILE LAYOUT (Active below 1280px / xl screen sizes) */}
-        <div className="flex xl:hidden justify-between items-center w-full">
-          
-          {/* Left: Menu Toggle */}
-          <button 
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
-            className="text-zinc-900 dark:text-white p-1"
-            aria-label="Toggle Menu"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-
-          {/* Center: Logo */}
-          <a 
-            href="#" 
-            className="flex items-center gap-2 text-lg font-sans font-semibold tracking-[0.2em] text-zinc-900 dark:text-white"
-          >
-            <img 
-              src={logoImg} 
-              alt="Blackstream Logo" 
-              className="w-12 h-12 rounded-sm object-cover"
-            />
-            <span>
-              BLACK<span className="text-[#cda250] font-light">STREAM</span>
-            </span>
-          </a>
-
-          {/* Right: Theme Toggle */}
-          <button 
-            onClick={toggleTheme}
-            className="p-2 border border-zinc-200 dark:border-zinc-900 rounded cursor-pointer"
-            aria-label="Toggle Theme"
-          >
-            {theme === 'dark' ? (
-              <Sun size={15} className="text-[#cda250]" />
-            ) : (
-              <Moon size={15} className="text-[#cda250]" />
-            )}
-          </button>
-
-        </div>
-
       </div>
 
-      {/* 3. DROPDOWN MENU FOR LAPTOPS, TABLETS & MOBILE */}
-      {mobileMenuOpen && (
-        <div className="xl:hidden bg-stone-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 px-6 py-6 flex flex-col gap-4 text-xs font-bold tracking-widest uppercase transition-all shadow-xl">
+      {/* Mobile menu */}
+      <div
+        className={`lg:hidden fixed inset-x-0 bottom-0 bg-zinc-950 transition-all duration-300 ${
+          isScrolled ? 'top-16' : 'top-20 md:top-[7.5rem]'
+        } ${mobileMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'}`}
+      >
+        <nav className="h-full overflow-y-auto px-6 py-8 flex flex-col" aria-label="Mobile">
           {navLinks.map((link) => (
-            <a 
+            <NavItem
               key={link.label}
-              href={link.href} 
+              href={link.href}
               onClick={() => setMobileMenuOpen(false)}
-              className="text-zinc-800 dark:text-zinc-300 hover:text-[#cda250] py-2.5 border-b border-zinc-200/50 dark:border-zinc-800/50"
+              className={`flex items-center justify-between py-4 border-b border-white/5 font-serif text-2xl font-light tracking-wide transition-colors ${
+                isActive(link.href) ? 'text-[#cda250]' : 'text-white hover:text-[#cda250]'
+              }`}
             >
               {link.label}
-            </a>
+              <ArrowRight size={16} className="text-zinc-600" />
+            </NavItem>
           ))}
-          <a 
-            href="/book" 
-            onClick={() => setMobileMenuOpen(false)}
-            className="mt-2 text-center py-3.5 bg-[#cda250] text-white dark:text-neutral-950 text-xs font-semibold uppercase tracking-widest rounded-sm"
-          >
-            RESERVE NOW
-          </a>
-        </div>
-      )}
+
+          <div className="mt-auto pt-10 space-y-4">
+            <Link
+              to="/book"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block text-center py-4 bg-[#cda250] text-zinc-950 text-xs font-bold uppercase tracking-[0.25em] rounded-sm"
+            >
+              Book Now
+            </Link>
+            <a
+              href={PHONE_HREF}
+              className="flex items-center justify-center gap-2 py-4 border border-white/10 text-zinc-300 text-xs font-semibold uppercase tracking-[0.2em] rounded-sm"
+            >
+              <Phone size={14} className="text-[#cda250]" />
+              {PHONE_DISPLAY}
+            </a>
+          </div>
+        </nav>
+      </div>
     </header>
   );
 }

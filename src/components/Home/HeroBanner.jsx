@@ -42,7 +42,7 @@ export default function HeroBanner() {
 
         {/* Highlighted Phone Number */}
         <a 
-          href="tel:+18334296111" 
+          href="tel:+13312558135" 
           className="text-[#cda250] hover:text-[#e5ba69] text-base md:text-lg font-semibold tracking-widest mb-10 transition-colors duration-300"
         >
         </a>

@@ -87,7 +87,7 @@ export default function Footer() {
           <ul className="space-y-3 font-light text-zinc-600 dark:text-zinc-400">
             <li className="flex items-center gap-3">
               <Phone size={14} className="text-[#d4af37] shrink-0" />
-              <a href="tel:+18005550199" className="hover:text-[#d4af37] transition-colors"></a>
+              <a href="tel:+13312558135" className="hover:text-[#d4af37] transition-colors">+1 (331) 255-8135</a>
             </li>
             <li className="flex items-center gap-3">
               <Mail size={14} className="text-[#d4af37] shrink-0" />

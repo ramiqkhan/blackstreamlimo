@@ -50,7 +50,31 @@ const stopRef = useRef(null);
         const response = await fetch(`${API_BASE_URL}/api/vehicles`);
         const data = await response.json();
         if (response.ok) {
-          setVehicles(data.data || data);
+          const list = data.data || data;
+          setVehicles(list);
+
+          // Pre-select a vehicle passed from the fleet page (?vehicle=<id or model>)
+          const requested = new URLSearchParams(window.location.search).get('vehicle');
+          if (requested) {
+            const key = requested.toLowerCase();
+            const match = list.find((veh) =>
+              [veh._id, veh.id, veh.customId, veh.name, veh.model]
+                .some((v) => v && String(v).toLowerCase() === key)
+            );
+            if (match) {
+              setFormData((prev) => ({
+                ...prev,
+                selectedVehicle: {
+                  id: match._id || match.id,
+                  name: match.name || match.model,
+                  class: match.class || match.category,
+                  capacity: String(match.capacity || match.specs?.passengers || '2'),
+                  luggage: String(match.luggage || match.specs?.luggage || '2'),
+                  image: match.image?.url || match.image || '',
+                },
+              }));
+            }
+          }
         } else {
           setErrorMessage(data.message || 'Failed to fetch fleet catalog.');
         }

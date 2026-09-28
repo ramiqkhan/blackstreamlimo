@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 // import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import BookingPage from './pages/BookingPage';
+import FleetPage from './pages/FleetPage';
 // import Footer from './components/Footer';
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/book" element={<BookingPage />} />
+            <Route path="/fleet" element={<FleetPage />} />
           </Routes>
         </main>
 

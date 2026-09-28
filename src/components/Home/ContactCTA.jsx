@@ -10,7 +10,7 @@ export default function ContactCTA() {
           
           {/* Column 1: Call Us */}
           <a 
-            href="tel:+18334296111" 
+            href="tel:+13312558135" 
             className="group flex flex-col items-center text-center px-4 space-y-3 transition-transform duration-300 hover:-translate-y-1"
           >
             <div className="w-10 h-10 rounded-full bg-[#cda250]/10 flex items-center justify-center border border-[#cda250]/20 group-hover:border-[#cda250] group-hover:bg-[#cda250]/20 transition-all duration-300">
@@ -22,6 +22,7 @@ export default function ContactCTA() {
               Call Us
             </span>
             <span className="text-sm md:text-base font-semibold text-zinc-800 dark:text-stone-200 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors duration-300">
+              +1 (331) 255-8135
             </span>
           </a>
 
@@ -96,13 +97,13 @@ export default function ContactCTA() {
 
             {/* Ghost Border Button */}
             <a 
-              href="tel:+18334296111" 
+              href="tel:+13312558135" 
               className="w-full sm:w-auto px-8 py-4 bg-transparent hover:bg-white/5 border border-zinc-700 hover:border-zinc-500 text-stone-200 text-xs font-bold uppercase tracking-[0.25em] rounded-md transition-all duration-300 flex items-center justify-center space-x-2"
             >
               <svg className="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
               </svg>
-              <span>Call: (833) 429-6111</span>
+              <span>Call: (331) 255-8135</span>
             </a>
 
           </div>
