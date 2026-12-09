@@ -4,7 +4,7 @@ import { Users, Briefcase, ShieldCheck, Sparkles, X, ArrowRight } from 'lucide-r
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
-const API_BASE_URL = 'https://blackstreamlimo-backend.vercel.app';
+const API_BASE_URL = 'https://backend-i0k2vyhqi-blackstream.vercel.app';
 
 export default function FleetPage() {
   const navigate = useNavigate();

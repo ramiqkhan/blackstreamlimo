@@ -10,7 +10,7 @@ export default function ScalingFleetShowcase() {
 
   // Fetch vehicles from the deployed backend API on mount
   useEffect(() => {
-    fetch('https://blackstreamlimo-backend.vercel.app/api/vehicles')
+    fetch('https://backend-i0k2vyhqi-blackstream.vercel.app/api/vehicles')
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Failed to fetch fleet collection (Status: ${res.status})`);

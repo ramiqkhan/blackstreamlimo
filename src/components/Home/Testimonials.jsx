@@ -10,7 +10,7 @@ export default function Testimonials() {
     const fetchReviews = async () => {
       try {
         setLoading(true);
-        const res = await fetch('https://blackstreamlimo-backend.vercel.app/api/testimonials');
+        const res = await fetch('https://backend-i0k2vyhqi-blackstream.vercel.app/api/testimonials');
         const result = await res.json();
         if (result.success) {
           setReviews(result.data);
